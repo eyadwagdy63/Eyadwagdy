@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PageTrunter — منصة القراءة العالمية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Reem+Kufi:wght@400;500;600;700&family=Tajawal:wght@300;400;500;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0B0E1A;
+  --ink-2:#141A2E;
+  --deep-blue:#241B4E;
+  --deep-blue-2:#3A2B7A;
+  --parchment:#F3ECDA;
+  --parchment-dim:#E7DEC6;
+  --gold:#7C5CFF;
+  --gold-bright:#9B8CFF;
+  --ember:#1FD1A6;
+  --text-light:#EAE8F5;
+  --text-muted:#9691B8;
+  --text-dark:#20180C;
+  --radius:14px;
+  --font-display:'Aref Ruqaa','Cairo',serif;
+  --font-brand:'Reem Kufi','Cairo',sans-serif;
+  --font-body:'Tajawal','Cairo','Inter',sans-serif;
+  --font-en:'Inter',sans-serif;
+  --plus:#7C5CFF;
+  --plus-bright:#A08CFF;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{
+  font-family:var(--font-body);
+  background:var(--ink);
+  color:var(--text-light);
+  overflow-x:hidden;
+  transition:background .4s ease, color .4s ease;
+}
+body.theme-light{ --ink:#F6F1E4; --ink-2:#EFE7D2; --text-light:#241C0F; --text-muted:#5B5039; background:var(--ink); color:var(--text-light);}
+body.theme-sepia{ --ink:#EFE1C6; --ink-2:#E6D5AE; --text-light:#3A2A15; --text-muted:#6B5636;}
+body.theme-amoled{ --ink:#000000; --ink-2:#0A0A0A; --text-light:#E8E8E8; --text-muted:#8A8A8A;}
+
+::-webkit-scrollbar{width:8px;}
+::-webkit-scrollbar-thumb{background:var(--gold); border-radius:8px; opacity:.5;}
+::-webkit-scrollbar-track{background:transparent;}
+
+a{color:inherit; text-decoration:none;}
+button{font-family:inherit; cursor:pointer; border:none;}
+button:focus-visible, a:focus-visible, input:focus-visible{outline:3px solid var(--gold-bright); outline-offset:2px;}
+
+/* ---------- App Shell ---------- */
+.app{ display:flex; min-height:100vh; }
+
+/* Sidebar */
+.sidebar{
+  width:250px; flex-shrink:0; background:linear-gradient(180deg, var(--ink-2), var(--ink));
+  border-left:1px solid rgba(201,162,74,.18);
+  padding:22px 16px; display:flex; flex-direction:column; gap:22px;
+  position:sticky; top:0; height:100vh; overflow-y:auto;
+}
+.brand{ display:flex; align-items:center; gap:10px; padding:0 6px; }
+.brand-mark{
+  width:38px; height:38px; border-radius:10px; flex-shrink:0;
+  background:conic-gradient(from 210deg, var(--gold), var(--ember), var(--deep-blue-2), var(--gold));
+  display:flex; align-items:center; justify-content:center; font-family:var(--font-brand); font-weight:700; color:var(--ink); font-size:20px;
+}
+.brand-name{ font-family:var(--font-brand); font-size:24px; font-weight:700; letter-spacing:.5px; color:var(--gold-bright);}
+.brand-name small{ display:block; font-family:var(--font-en); font-size:10px; letter-spacing:2px; color:var(--text-muted); font-weight:500;}
+
+.nav-group-label{ font-size:11px; color:var(--text-muted); letter-spacing:1.5px; padding:0 10px; margin-top:6px; text-transform:uppercase; font-family:var(--font-en);}
+.nav-list{ list-style:none; display:flex; flex-direction:column; gap:2px; }
+.nav-item{
+  display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:10px;
+  color:var(--text-muted); font-size:14.5px; font-weight:600; transition:.15s;
+}
+.nav-item .ico{ font-size:16px; width:20px; text-align:center;}
+.nav-item:hover{ background:rgba(201,162,74,.10); color:var(--text-light); }
+.nav-item.active{ background:linear-gradient(90deg, rgba(201,162,74,.28), rgba(201,162,74,.05)); color:var(--gold-bright); box-shadow:inset 3px 0 0 var(--gold);}
+
+/* Main area */
+.main{ flex:1; min-width:0; display:flex; flex-direction:column; }
+.topbar{
+  position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:16px;
+  padding:14px 26px; background:rgba(10,25,48,.85); backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(201,162,74,.15);
+}
+body.theme-light .topbar, body.theme-sepia .topbar{ background:rgba(246,241,228,.85); }
+.search-wrap{ flex:1; max-width:560px; position:relative; }
+.search-wrap input{
+  width:100%; padding:11px 42px 11px 16px; border-radius:999px; border:1px solid rgba(201,162,74,.3);
+  background:rgba(255,255,255,.05); color:var(--text-light); font-size:14px;
+}
+.search-wrap input::placeholder{ color:var(--text-muted); }
+.search-wrap .ico{ position:absolute; right:16px; top:50%; transform:translateY(-50%); color:var(--text-muted); }
+.top-actions{ display:flex; align-items:center; gap:10px; margin-right:auto; }
+.icon-btn{
+  width:38px; height:38px; border-radius:50%; background:rgba(255,255,255,.06); color:var(--text-light);
+  display:flex; align-items:center; justify-content:center; font-size:16px; position:relative; transition:.15s;
+}
+.icon-btn:hover{ background:rgba(201,162,74,.2); }
+.badge-dot{ position:absolute; top:-2px; left:-2px; width:9px; height:9px; border-radius:50%; background:var(--ember); border:2px solid var(--ink);}
+.premium-pill{
+  background:linear-gradient(90deg, var(--gold), var(--gold-bright)); color:#241a05; font-weight:800; font-size:13px;
+  padding:9px 16px; border-radius:999px; display:flex; align-items:center; gap:6px;
+}
+.avatar{ width:38px; height:38px; border-radius:50%; background:var(--deep-blue-2); display:flex; align-items:center; justify-content:center; font-weight:700; border:2px solid var(--gold);}
+
+.content{ padding:26px 30px 90px; }
+.view{ display:none; animation:fadeIn .25s ease; }
+.view.active{ display:block; }
+@keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+
+/* Hero */
+.hero{
+  position:relative; border-radius:22px; overflow:hidden; padding:46px 40px; margin-bottom:34px;
+  background:
+    radial-gradient(ellipse at 15% 20%, rgba(201,162,74,.25), transparent 55%),
+    radial-gradient(ellipse at 85% 80%, rgba(42,78,140,.5), transparent 55%),
+    linear-gradient(135deg, var(--ink-2), var(--deep-blue));
+  border:1px solid rgba(201,162,74,.2);
+}
+.hero-eyebrow{ font-family:var(--font-en); letter-spacing:3px; font-size:11px; color:var(--gold-bright); text-transform:uppercase; margin-bottom:14px;}
+.hero h1{ font-family:var(--font-display); font-size:44px; font-weight:700; max-width:640px; line-height:1.25; color:var(--text-light); margin-bottom:14px;}
+.hero p{ color:var(--text-muted); max-width:520px; margin-bottom:24px; line-height:1.7; font-size:15px;}
+.hero-actions{ display:flex; gap:12px; margin-bottom:34px; flex-wrap:wrap;}
+.btn{ padding:12px 22px; border-radius:12px; font-weight:700; font-size:14px; transition:.15s; display:inline-flex; align-items:center; gap:8px;}
+.btn-gold{ background:linear-gradient(90deg,var(--gold),var(--gold-bright)); color:#241a05; }
+.btn-gold:hover{ filter:brightness(1.08); transform:translateY(-1px); }
+.btn-ghost{ background:rgba(255,255,255,.07); color:var(--text-light); border:1px solid rgba(255,255,255,.15); }
+.btn-ghost:hover{ background:rgba(255,255,255,.13); }
+.btn-outline-gold{ background:transparent; border:1.5px solid var(--gold); color:var(--gold-bright); }
+.btn-outline-gold:hover{ background:rgba(201,162,74,.12); }
+.btn-danger{ background:rgba(181,83,60,.18); color:#e79a86; border:1px solid rgba(181,83,60,.4);}
+
+/* Fanned shelf signature element */
+.shelf-fan{ display:flex; align-items:flex-end; height:150px; position:relative; }
+.fan-book{
+  width:76px; height:120px; border-radius:6px 10px 10px 6px; margin-right:-34px; position:relative;
+  box-shadow:0 12px 22px rgba(0,0,0,.4); display:flex; align-items:flex-end; padding:8px; font-size:11px; font-weight:700;
+  transition:transform .3s ease; cursor:pointer; color:#fff; border-left:3px solid rgba(0,0,0,.25);
+}
+.fan-book:hover{ transform:translateY(-14px) rotate(0deg) !important; z-index:5; }
+
+/* Section headers */
+.section{ margin-bottom:38px; }
+.section-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:16px; }
+.section-head h2{ font-family:var(--font-display); font-size:24px; color:var(--gold-bright); font-weight:700;}
+.section-head .see-all{ font-size:12.5px; color:var(--text-muted); font-family:var(--font-en); letter-spacing:.5px;}
+.section-head .see-all:hover{ color:var(--gold-bright); }
+
+/* Book grid & cards */
+.book-row{ display:flex; gap:18px; overflow-x:auto; padding-bottom:10px; scroll-snap-type:x proximity; }
+.book-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:20px; }
+.book-card{ flex-shrink:0; width:150px; scroll-snap-align:start; cursor:pointer; }
+.book-grid .book-card{ width:auto; }
+.cover{
+  width:100%; aspect-ratio:2/3; border-radius:10px; position:relative; overflow:hidden;
+  display:flex; align-items:flex-end; padding:10px; font-weight:800; color:#fff; font-size:13px;
+  box-shadow:0 8px 20px rgba(0,0,0,.35); transition:transform .2s ease, box-shadow .2s ease;
+}
+.book-card:hover .cover{ transform:translateY(-6px); box-shadow:0 16px 28px rgba(0,0,0,.5); }
+.cover .cover-title{ line-height:1.3; }
+.cover .tag{ position:absolute; top:8px; right:8px; background:rgba(0,0,0,.45); font-size:10px; padding:3px 8px; border-radius:999px; font-family:var(--font-en);}
+.cover .fav-quick{ position:absolute; top:8px; left:8px; width:26px; height:26px; border-radius:50%; background:rgba(0,0,0,.4); display:flex; align-items:center; justify-content:center; font-size:13px; }
+.book-meta{ padding-top:8px; }
+.book-meta .t{ font-size:13.5px; font-weight:700; color:var(--text-light); }
+.book-meta .a{ font-size:11.5px; color:var(--text-muted); }
+.stars{ font-size:11px; color:var(--gold-bright); margin-top:2px; }
+
+/* Category chips grid (home categories) */
+.cat-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:14px; margin-bottom:38px; }
+.cat-chip{
+  background:var(--ink-2); border:1px solid rgba(201,162,74,.15); border-radius:14px; padding:18px 14px;
+  display:flex; flex-direction:column; gap:8px; transition:.15s;
+}
+.cat-chip:hover{ border-color:var(--gold); transform:translateY(-3px); }
+.cat-chip .ico{ font-size:26px; }
+.cat-chip .name{ font-weight:700; font-size:14px; }
+.cat-chip .count{ font-size:11px; color:var(--text-muted); font-family:var(--font-en); }
+
+/* Category page */
+.filter-bar{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:22px; }
+.chip-btn{ padding:8px 16px; border-radius:999px; background:var(--ink-2); border:1px solid rgba(201,162,74,.2); font-size:12.5px; color:var(--text-muted); font-weight:600;}
+.chip-btn.active, .chip-btn:hover{ background:var(--gold); color:#241a05; border-color:var(--gold); }
+
+/* Book detail page */
+.detail-wrap{ display:flex; gap:34px; align-items:flex-start; flex-wrap:wrap; }
+.detail-cover{ width:260px; flex-shrink:0; }
+.detail-cover .cover{ aspect-ratio:2/3; font-size:20px; padding:20px; }
+.detail-actions{ display:flex; flex-direction:column; gap:10px; margin-top:16px; }
+.detail-info{ flex:1; min-width:280px; }
+.detail-info h1{ font-family:var(--font-display); font-size:34px; color:var(--text-light); margin-bottom:6px; }
+.detail-info .sub{ color:var(--text-muted); font-size:14px; margin-bottom:14px; }
+.meta-pills{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
+.meta-pills span{ background:var(--ink-2); padding:6px 12px; border-radius:8px; font-size:11.5px; color:var(--text-muted); border:1px solid rgba(255,255,255,.06); }
+.detail-desc{ line-height:1.9; color:var(--text-light); opacity:.9; margin-bottom:22px; max-width:640px; font-size:14.5px; }
+.stat-row{ display:flex; gap:26px; margin-bottom:22px; flex-wrap:wrap;}
+.stat-row div{ font-size:12px; color:var(--text-muted); }
+.stat-row b{ display:block; font-size:18px; color:var(--gold-bright); font-family:var(--font-en); }
+.ai-tools{ display:flex; gap:10px; flex-wrap:wrap; margin-top:22px; }
+.ai-chip{ background:linear-gradient(90deg, rgba(42,78,140,.4), rgba(201,162,74,.15)); border:1px solid rgba(201,162,74,.3); padding:9px 15px; border-radius:10px; font-size:12.5px; font-weight:700; color:var(--gold-bright);}
+.ai-output{ margin-top:16px; padding:16px 18px; border-radius:12px; background:var(--ink-2); border:1px solid rgba(201,162,74,.2); font-size:13.5px; line-height:1.8; display:none; }
+.ai-output.show{ display:block; animation:fadeIn .2s ease; }
+
+/* Reader */
+.reader-shell{ border-radius:18px; overflow:hidden; border:1px solid rgba(201,162,74,.2); }
+.reader-toolbar{ display:flex; align-items:center; gap:8px; padding:12px 18px; background:var(--ink-2); flex-wrap:wrap; }
+.reader-toolbar .grow{ flex:1; }
+.reader-body{ padding:50px 60px; min-height:60vh; background:var(--parchment); color:var(--text-dark); font-size:18px; line-height:2.1; max-width:100%; transition:.3s; }
+.reader-body.dark{ background:#111820; color:#dcd6c4; }
+.reader-body.amoled{ background:#000; color:#d8d8d8; }
+.reader-body.sepia{ background:#EBDCBB; color:#3a2c14; }
+.reader-body p{ margin-bottom:20px; }
+.reader-body strong.hl{ background:rgba(201,162,74,.45); border-radius:3px; padding:0 2px;}
+.reader-progress{ height:4px; background:rgba(255,255,255,.1); }
+.reader-progress-fill{ height:100%; background:var(--gold); width:12%; transition:width .3s;}
+.small-select, .small-input{ background:rgba(255,255,255,.06); color:var(--text-light); border:1px solid rgba(201,162,74,.25); border-radius:8px; padding:6px 10px; font-size:12.5px; }
+
+/* Library tabs */
+.tab-row{ display:flex; gap:6px; margin-bottom:22px; background:var(--ink-2); padding:5px; border-radius:12px; width:fit-content; flex-wrap:wrap;}
+.tab-btn{ padding:9px 18px; border-radius:9px; font-size:13px; font-weight:700; color:var(--text-muted); }
+.tab-btn.active{ background:var(--gold); color:#241a05; }
+
+/* Achievements */
+.ach-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:16px; }
+.ach-card{ background:var(--ink-2); border-radius:14px; padding:18px; text-align:center; border:1px solid rgba(255,255,255,.06); opacity:.4; filter:grayscale(1); transition:.3s;}
+.ach-card.unlocked{ opacity:1; filter:none; border-color:var(--gold); box-shadow:0 0 0 1px rgba(201,162,74,.3) inset; }
+.ach-card .ico{ font-size:34px; margin-bottom:8px; }
+.ach-card .name{ font-weight:700; font-size:13px; margin-bottom:4px;}
+.ach-card .desc{ font-size:11px; color:var(--text-muted); }
+
+/* Profile */
+.profile-head{ display:flex; gap:22px; align-items:center; margin-bottom:30px; flex-wrap:wrap; }
+.profile-avatar{ width:96px; height:96px; border-radius:50%; background:conic-gradient(var(--gold),var(--ember),var(--deep-blue-2),var(--gold)); display:flex; align-items:center; justify-content:center; font-size:34px; font-weight:800; border:3px solid var(--ink); box-shadow:0 0 0 3px var(--gold);}
+.xp-bar{ height:10px; background:var(--ink-2); border-radius:6px; overflow:hidden; width:260px; margin-top:8px;}
+.xp-fill{ height:100%; background:linear-gradient(90deg,var(--gold),var(--gold-bright)); }
+.stats-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:14px; margin-bottom:30px; }
+.stat-box{ background:var(--ink-2); border-radius:14px; padding:18px; border:1px solid rgba(255,255,255,.05);}
+.stat-box b{ font-size:26px; font-family:var(--font-en); color:var(--gold-bright); display:block;}
+.stat-box span{ font-size:12px; color:var(--text-muted); }
+
+/* Settings */
+.settings-grid{ display:grid; grid-template-columns:1fr 1fr; gap:26px; }
+@media(max-width:800px){ .settings-grid{ grid-template-columns:1fr; } }
+.settings-card{ background:var(--ink-2); border-radius:16px; padding:22px; border:1px solid rgba(255,255,255,.06); }
+.settings-card h3{ font-family:var(--font-display); color:var(--gold-bright); margin-bottom:16px; font-size:19px;}
+.setting-row{ display:flex; align-items:center; justify-content:space-between; padding:11px 0; border-bottom:1px solid rgba(255,255,255,.05); font-size:13.5px; }
+.setting-row:last-child{ border-bottom:none; }
+.switch{ width:42px; height:24px; border-radius:999px; background:rgba(255,255,255,.15); position:relative; transition:.2s; flex-shrink:0;}
+.switch.on{ background:var(--gold); }
+.switch .dot{ width:18px; height:18px; border-radius:50%; background:#fff; position:absolute; top:3px; right:3px; transition:.2s; }
+.switch.on .dot{ right:21px; }
+.theme-swatches{ display:flex; gap:10px; }
+.theme-swatch{ width:34px; height:34px; border-radius:9px; border:2px solid transparent; }
+.theme-swatch.active{ border-color:var(--gold); }
+
+/* AI Assistant */
+.ai-hero{ background:linear-gradient(135deg, rgba(124,92,255,.25), rgba(31,209,166,.12)); border:1px solid rgba(124,92,255,.4); border-radius:18px; padding:22px 24px; margin-bottom:18px; }
+.ai-hero-badge{ display:inline-block; background:var(--gold); color:#140b2e; font-weight:800; font-size:11px; padding:4px 12px; border-radius:999px; margin-bottom:10px; }
+.ai-hero p{ color:var(--text-light); font-size:14px; line-height:1.8; }
+.ai-quick-row{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
+.ai-chat-box{ background:var(--ink-2); border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:18px; min-height:220px; max-height:420px; overflow-y:auto; display:flex; flex-direction:column; gap:12px; margin-bottom:14px; }
+.ai-msg{ max-width:80%; padding:11px 15px; border-radius:14px; font-size:13.5px; line-height:1.8; }
+.ai-msg.bot{ background:rgba(124,92,255,.18); border:1px solid rgba(124,92,255,.3); align-self:flex-start; border-bottom-right-radius:4px; }
+.ai-msg.user{ background:var(--gold); color:#140b2e; align-self:flex-end; font-weight:600; border-bottom-left-radius:4px; }
+.ai-input-row{ display:flex; gap:10px; }
+.ai-input-row input{ flex:1; padding:12px 16px; border-radius:12px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.14); color:var(--text-light); font-size:14px; }
+.auth-tabs{ display:flex; gap:8px; margin-bottom:18px; background:rgba(255,255,255,.05); padding:5px; border-radius:12px; }
+.auth-tab{ flex:1; text-align:center; padding:9px; border-radius:9px; font-weight:700; font-size:13px; color:var(--text-muted); }
+.auth-tab.active{ background:var(--gold); color:#140b2e; }
+.social-auth-btn{ width:100%; padding:11px; border-radius:10px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); color:var(--text-light); font-weight:700; font-size:13px; margin-bottom:9px; }
+.trial-banner{ display:flex; align-items:center; gap:14px; background:linear-gradient(90deg, rgba(124,92,255,.22), rgba(201,162,74,.14)); border:1px solid rgba(124,92,255,.4); border-radius:16px; padding:16px 22px; margin-bottom:24px; flex-wrap:wrap; }
+.trial-banner .ico{ font-size:26px; }
+.trial-banner b{ color:var(--plus-bright); }
+.trial-banner .fine{ color:var(--text-muted); font-size:12px; margin-top:2px; }
+.pay-icons{ display:flex; gap:8px; align-items:center; margin-top:14px; justify-content:center; flex-wrap:wrap; }
+.pay-icons span{ background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); padding:4px 10px; border-radius:7px; font-size:11px; color:var(--text-muted); font-family:var(--font-en); }
+.plans{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px; }
+.plan-card{ background:var(--ink-2); border-radius:18px; padding:26px; border:1px solid rgba(255,255,255,.06); text-align:center; position:relative; }
+.plan-card.featured{ border:2px solid var(--gold); position:relative; transform:scale(1.03); }
+.plan-card.plus{ border:2px solid var(--plus); }
+.plan-card.plus .price{ color:var(--plus-bright); }
+.plan-card .price{ font-family:var(--font-en); font-size:32px; color:var(--gold-bright); font-weight:800; margin:14px 0; }
+.plan-card ul{ list-style:none; text-align:right; margin:18px 0; font-size:13px; color:var(--text-muted); display:flex; flex-direction:column; gap:9px;}
+.plan-badge{ position:absolute; top:-12px; left:50%; transform:translateX(-50%); background:var(--plus); color:#fff; font-size:11px; font-weight:800; padding:4px 12px; border-radius:999px; }
+
+/* Ads (native, clearly labeled — dismissible; hidden entirely for Plus/Premium members) */
+.ad-banner{ display:flex; align-items:center; gap:16px; background:linear-gradient(135deg, rgba(181,83,60,.14), rgba(42,78,140,.14)); border:1px dashed rgba(255,255,255,.18); border-radius:16px; padding:16px 20px; margin-bottom:30px; position:relative; }
+.ad-banner .ad-label{ position:absolute; top:8px; right:10px; font-size:9.5px; letter-spacing:1px; color:var(--text-muted); font-family:var(--font-en); text-transform:uppercase; background:rgba(0,0,0,.25); padding:2px 7px; border-radius:5px;}
+.ad-banner .ad-ico{ font-size:30px; flex-shrink:0; }
+.ad-banner .ad-title{ font-weight:700; font-size:14px; margin-bottom:3px; }
+.ad-banner .ad-desc{ font-size:12px; color:var(--text-muted); }
+.ad-banner .ad-close{ margin-right:auto; background:rgba(255,255,255,.08); width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; flex-shrink:0; }
+.ad-card{ flex-shrink:0; width:150px; border-radius:10px; border:1px dashed rgba(255,255,255,.2); background:var(--ink-2); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; padding:14px 10px; position:relative; scroll-snap-align:start;}
+.ad-card .ad-label{ position:absolute; top:6px; right:6px; font-size:8.5px; color:var(--text-muted); font-family:var(--font-en); }
+.ad-card .ico{ font-size:26px; }
+.ad-card .t{ font-size:11.5px; font-weight:700; }
+.ad-card .cta{ font-size:10.5px; color:var(--gold-bright); }
+body.is-plus .ad-banner, body.is-plus .ad-card{ display:none !important; }
+
+/* Purchase / price badge */
+.price-tag{ background:linear-gradient(90deg,var(--gold),var(--gold-bright)); color:#241a05; font-weight:800; }
+.book-price{ font-family:var(--font-en); font-weight:700; color:var(--gold-bright); font-size:13px; margin-top:2px; }
+
+/* Payment modal */
+.modal-overlay{ position:fixed; inset:0; background:rgba(5,10,20,.72); backdrop-filter:blur(4px); display:none; align-items:center; justify-content:center; z-index:200; padding:16px; }
+.modal-overlay.show{ display:flex; }
+.pay-modal{ background:var(--ink-2); border:1px solid rgba(201,162,74,.3); border-radius:18px; width:100%; max-width:440px; max-height:92vh; overflow-y:auto; padding:24px; position:relative; }
+.pay-modal h3{ font-family:var(--font-display); color:var(--gold-bright); font-size:22px; margin-bottom:4px; }
+.pay-modal .sub{ color:var(--text-muted); font-size:12.5px; margin-bottom:18px; }
+.pay-close{ position:absolute; top:16px; left:16px; width:30px; height:30px; border-radius:50%; background:rgba(255,255,255,.08); display:flex; align-items:center; justify-content:center; }
+.pay-methods{ display:flex; gap:8px; margin-bottom:18px; }
+.pay-method-btn{ flex:1; padding:10px 6px; border-radius:10px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); font-size:12px; font-weight:700; color:var(--text-muted); text-align:center; }
+.pay-method-btn.active{ background:rgba(201,162,74,.18); border-color:var(--gold); color:var(--gold-bright); }
+.pay-field{ margin-bottom:12px; }
+.pay-field label{ display:block; font-size:12px; color:var(--text-muted); margin-bottom:5px; }
+.pay-field input{ width:100%; padding:11px 14px; border-radius:10px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.14); color:var(--text-light); font-size:14px; font-family:var(--font-en); }
+.pay-row2{ display:flex; gap:10px; }
+.pay-row2 .pay-field{ flex:1; }
+.pay-summary{ background:rgba(255,255,255,.04); border-radius:10px; padding:12px 14px; margin-bottom:16px; font-size:13px; display:flex; justify-content:space-between; }
+.pay-note{ font-size:11px; color:var(--text-muted); line-height:1.7; margin-top:12px; text-align:center; }
+.bank-box{ background:rgba(255,255,255,.04); border-radius:10px; padding:14px; font-size:13px; line-height:2; margin-bottom:14px; }
+.pay-processing{ text-align:center; padding:30px 0; display:none; }
+.pay-processing.show{ display:block; }
+.pay-spinner{ width:38px; height:38px; border-radius:50%; border:3px solid rgba(201,162,74,.25); border-top-color:var(--gold); margin:0 auto 16px; animation:spin 0.9s linear infinite; }
+@keyframes spin{ to{ transform:rotate(360deg); } }
+
+/* Downloads */
+.dl-item{ display:flex; align-items:center; gap:14px; background:var(--ink-2); padding:14px 18px; border-radius:12px; margin-bottom:10px; }
+.dl-item .mini-cover{ width:44px; height:60px; border-radius:5px; flex-shrink:0;}
+.dl-bar{ flex:1; height:6px; background:rgba(255,255,255,.1); border-radius:6px; overflow:hidden;}
+.dl-fill{ height:100%; background:var(--gold); }
+
+/* Community */
+.community-grid{ display:grid; grid-template-columns:2fr 1fr; gap:24px; }
+@media(max-width:800px){ .community-grid{grid-template-columns:1fr;} }
+.post{ background:var(--ink-2); border-radius:14px; padding:16px 18px; margin-bottom:12px; border:1px solid rgba(255,255,255,.05);}
+.post-head{ display:flex; gap:10px; align-items:center; margin-bottom:8px; }
+.post-head .mini-av{ width:32px; height:32px; border-radius:50%; background:var(--deep-blue-2); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px;}
+.post-actions{ display:flex; gap:16px; margin-top:10px; font-size:12px; color:var(--text-muted); }
+
+/* Admin */
+.admin-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px; margin-bottom:28px;}
+.admin-card{ background:var(--ink-2); border-radius:14px; padding:18px; border:1px solid rgba(255,255,255,.06);}
+.admin-card b{ font-size:26px; font-family:var(--font-en); color:var(--gold-bright); display:block; }
+table.admin-table{ width:100%; border-collapse:collapse; background:var(--ink-2); border-radius:12px; overflow:hidden; font-size:13px; }
+table.admin-table th{ background:rgba(201,162,74,.15); padding:12px; text-align:right; color:var(--gold-bright); }
+table.admin-table td{ padding:11px 12px; border-top:1px solid rgba(255,255,255,.05); color:var(--text-muted); }
+.status-pill{ padding:3px 10px; border-radius:999px; font-size:11px; font-weight:700;}
+.status-pill.ok{ background:rgba(80,180,120,.2); color:#7fd9a4; }
+.status-pill.warn{ background:rgba(201,162,74,.2); color:var(--gold-bright); }
+
+/* Toast */
+.toast{ position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(120%); background:var(--ink-2); border:1px solid var(--gold); color:var(--text-light); padding:12px 22px; border-radius:12px; font-size:13.5px; z-index:100; transition:transform .3s ease; box-shadow:0 10px 30px rgba(0,0,0,.4);}
+.toast.show{ transform:translateX(-50%) translateY(0); }
+
+/* Bottom mobile nav */
+.bottom-nav{ display:none; position:fixed; bottom:0; left:0; right:0; background:var(--ink-2); border-top:1px solid rgba(201,162,74,.2); padding:8px 0; z-index:30; }
+.bottom-nav ul{ list-style:none; display:flex; justify-content:space-around; }
+.bottom-nav li{ display:flex; flex-direction:column; align-items:center; gap:3px; font-size:10px; color:var(--text-muted); }
+.bottom-nav li.active{ color:var(--gold-bright); }
+
+@media(max-width:880px){
+  .sidebar{ display:none; }
+  .bottom-nav{ display:block; }
+  .content{ padding:18px 16px 90px; }
+  .hero{ padding:30px 22px; }
+  .hero h1{ font-size:30px; }
+}
+.section-divider{ border:none; border-top:1px dashed rgba(201,162,74,.25); margin:34px 0; }
+.empty-state{ text-align:center; padding:60px 20px; color:var(--text-muted); }
+.empty-state .ico{ font-size:44px; margin-bottom:14px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">P</div>
+      <div class="brand-name">PageTrunter<small data-i18n="brand_tagline">READING PLATFORM</small></div>
+    </div>
+    <div style="font-size:10.5px; color:var(--text-muted); padding:0 6px; margin-top:-14px;">صنع بواسطة <b style="color:var(--gold-bright);">Eyad Wagdy</b> ⚡ مدعوم بالذكاء الاصطناعي</div>
+
+    <ul class="nav-list">
+      <li class="nav-item active" data-nav="home"><span class="ico">🏠</span> <span data-i18n="nav_home">الرئيسية</span></li>
+      <li class="nav-item" data-nav="search"><span class="ico">🔍</span> <span data-i18n="nav_search">البحث</span></li>
+      <li class="nav-item" data-nav="library" data-tab="favorites"><span class="ico">❤️</span> <span data-i18n="nav_favorites">المفضلة</span></li>
+      <li class="nav-item" data-nav="downloads"><span class="ico">📥</span> <span data-i18n="nav_downloads">التنزيلات</span></li>
+      <li class="nav-item" data-nav="library" data-tab="current"><span class="ico">📚</span> <span data-i18n="nav_library">مكتبتي</span></li>
+    </ul>
+
+    <div>
+      <div class="nav-group-label">الأقسام</div>
+      <ul class="nav-list" id="sidebarCategories"></ul>
+    </div>
+
+    <div>
+      <div class="nav-group-label">حسابي</div>
+      <ul class="nav-list">
+        <li class="nav-item" data-nav="ai"><span class="ico">🤖</span> مساعد AI</li>
+        <li class="nav-item" data-nav="profile"><span class="ico">👤</span> <span data-i18n="nav_profile">الملف الشخصي</span></li>
+        <li class="nav-item" data-nav="achievements"><span class="ico">🏆</span> <span data-i18n="nav_achievements">الإنجازات</span></li>
+        <li class="nav-item" data-nav="community"><span class="ico">👥</span> <span data-i18n="nav_community">المجتمع</span></li>
+        <li class="nav-item" data-nav="premium"><span class="ico">💎</span> <span data-i18n="nav_premium">الاشتراك المميز</span></li>
+        <li class="nav-item" data-nav="settings"><span class="ico">⚙️</span> <span data-i18n="nav_settings">الإعدادات</span></li>
+        <li class="nav-item" data-nav="admin"><span class="ico">🛠️</span> <span data-i18n="nav_admin">لوحة التحكم</span></li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="search-wrap">
+        <input id="topSearch" type="text" placeholder="ابحث عن كتاب، مؤلف، أو قسم...">
+        <span class="ico">🔍</span>
+      </div>
+      <div class="top-actions" id="topActionsLoggedOut">
+        <button class="btn btn-ghost" onclick="openAuthModal('login')">تسجيل الدخول</button>
+        <button class="btn btn-gold" onclick="openAuthModal('signup')">إنشاء حساب</button>
+      </div>
+      <div class="top-actions" id="topActionsLoggedIn" style="display:none;">
+        <button class="icon-btn" id="notifBtn" title="الإشعارات">🔔<span class="badge-dot"></span></button>
+        <button class="premium-pill" id="plusPillBtn" data-nav="premium">💎 Plus</button>
+        <button class="avatar" data-nav="profile" id="avatarBtn">ي</button>
+      </div>
+    </div>
+
+    <div class="content" id="content">
+
+      <!-- HOME -->
+      <section class="view active" id="view-home">
+        <div class="hero">
+          <div class="hero-eyebrow"><span data-i18n="hero_eyebrow">النسخة 1.0 — منصة القراءة العالمية</span> · <b id="homeBookCount" style="color:var(--gold-bright);">—</b> كتاب متاح الآن</div>
+          <h1 data-i18n="hero_title">كل كتاب، كل قصة، في مكان واحد — يقرأ معك، ويفهم معك.</h1>
+          <p data-i18n="hero_desc">تصفّح الكوميكس، الروايات، المانجا، المانهوا، والكتب الصوتية، مع أدوات ذكاء اصطناعي تلخّص، تشرح، وتجاوبك أثناء القراءة.</p>
+          <div class="hero-actions">
+            <button class="btn btn-gold" data-nav="search" data-i18n="btn_explore">ابدأ الاستكشاف</button>
+            <button class="btn btn-ghost" onclick="openBook(BOOKS[3])" data-i18n="btn_continue">تابع القراءة</button>
+            <button class="btn btn-outline-gold" data-nav="premium">💎 جرّب Plus 14 يوم مجانًا</button>
+          </div>
+          <div class="shelf-fan" id="heroShelf"></div>
+        </div>
+
+        <div class="ad-banner" id="homeAdBanner">
+          <span class="ad-label">إعلان</span>
+          <div class="ad-ico">📢</div>
+          <div>
+            <div class="ad-title">اكتشف تطبيقنا الشريك لتعلّم القراءة السريعة</div>
+            <div class="ad-desc">هذا مكان إعلاني تجريبي ضمن التصميم — يختفي تلقائيًا للمشتركين في Plus</div>
+          </div>
+          <button class="ad-close" onclick="document.getElementById('homeAdBanner').style.display='none'">✕</button>
+        </div>
+
+        <div class="section">
+          <div class="section-head"><h2 data-i18n="sec_sections">الأقسام</h2></div>
+          <div class="cat-grid" id="homeCategories"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-head"><h2 data-i18n="sec_continue">تابع القراءة</h2></div>
+          <div class="book-row" id="row-continue"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-head"><h2 data-i18n="sec_trending">الأكثر رواجًا</h2></div>
+          <div class="book-row" id="row-trending"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-head"><h2 data-i18n="sec_editors">اختيارات المحررين</h2></div>
+          <div class="book-row" id="row-editors"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-head"><h2 data-i18n="sec_new">إصدارات جديدة</h2></div>
+          <div class="book-row" id="row-new"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-head"><h2 data-i18n="sec_free">كتب مجانية</h2></div>
+          <div class="book-row" id="row-free"></div>
+        </div>
+      </section>
+
+      <!-- SEARCH / CATEGORY -->
+      <section class="view" id="view-search">
+        <div class="section-head"><h2 id="searchTitle">نتائج البحث</h2><span class="see-all" id="searchCount"></span></div>
+        <div class="filter-bar" id="categoryFilters"></div>
+        <div class="filter-bar" id="genreFilters" style="display:none;"></div>
+        <div class="book-grid" id="searchResults"></div>
+      </section>
+
+      <!-- BOOK DETAIL -->
+      <section class="view" id="view-detail"></section>
+
+      <!-- READER -->
+      <section class="view" id="view-reader"></section>
+
+      <!-- LIBRARY -->
+      <section class="view" id="view-library">
+        <div class="section-head"><h2 data-i18n="title_library">مكتبتي</h2></div>
+        <div class="tab-row" id="libraryTabs">
+          <button class="tab-btn active" data-libtab="favorites" data-i18n="tab_favorites">المفضلة</button>
+          <button class="tab-btn" data-libtab="later" data-i18n="tab_later">اقرأ لاحقًا</button>
+          <button class="tab-btn" data-libtab="current" data-i18n="tab_current">أقرأ الآن</button>
+          <button class="tab-btn" data-libtab="completed" data-i18n="tab_completed">مكتمل</button>
+          <button class="tab-btn" data-libtab="archive" data-i18n="tab_archive">الأرشيف</button>
+        </div>
+        <div class="book-grid" id="libraryGrid"></div>
+      </section>
+
+      <!-- DOWNLOADS -->
+      <section class="view" id="view-downloads">
+        <div class="section-head"><h2 data-i18n="title_downloads">مدير التنزيلات</h2><span class="see-all" id="dlCount"></span></div>
+        <div id="downloadsList"></div>
+      </section>
+
+      <!-- PROFILE -->
+      <section class="view" id="view-profile">
+        <div class="profile-head">
+          <div class="profile-avatar">ي</div>
+          <div>
+            <div style="font-family:var(--font-display); font-size:26px; color:var(--gold-bright); font-weight:700;">القارئ يوسف</div>
+            <div style="color:var(--text-muted); font-size:13px; margin-top:4px;">المستوى 7 — قارئ محترف</div>
+            <div class="xp-bar"><div class="xp-fill" style="width:64%;"></div></div>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box"><b id="statHours">142</b><span>ساعة قراءة</span></div>
+          <div class="stat-box"><b id="statPages">8,340</b><span>صفحة مقروءة</span></div>
+          <div class="stat-box"><b id="statBooks">37</b><span>كتاب مكتمل</span></div>
+          <div class="stat-box"><b id="statFollowers">212</b><span>متابع</span></div>
+        </div>
+        <div class="section-head"><h2>الأنواع المفضلة</h2></div>
+        <div class="meta-pills" style="margin-bottom:30px;">
+          <span>📖 مانجا</span><span>📜 روايات</span><span>🦸 كوميكس</span><span>🇰🇷 مانهوا</span>
+        </div>
+        <div class="section-head"><h2>أحدث الإنجازات</h2></div>
+        <div class="ach-grid" id="profileAchievements"></div>
+      </section>
+
+      <!-- ACHIEVEMENTS -->
+      <section class="view" id="view-achievements">
+        <div class="section-head"><h2 data-i18n="title_achievements">نظام الإنجازات</h2><span class="see-all" id="achCount"></span></div>
+        <div class="ach-grid" id="fullAchievements"></div>
+      </section>
+
+      <!-- COMMUNITY -->
+      <section class="view" id="view-community">
+        <div class="section-head"><h2 data-i18n="title_community">المجتمع</h2></div>
+        <div class="community-grid">
+          <div>
+            <div class="post" style="display:flex; gap:10px;">
+              <input id="newPostInput" class="small-input" style="flex:1;" placeholder="شارك رأيك عن آخر كتاب قرأته...">
+              <button class="btn btn-gold" onclick="addPost()">نشر</button>
+            </div>
+            <div id="postsList"></div>
+          </div>
+          <div>
+            <div class="post"><b style="color:var(--gold-bright);">تحديات القراءة</b>
+              <div style="margin-top:10px; font-size:13px; color:var(--text-muted);">تحدي الصيف: 12 كتاب في شهرين</div>
+              <button class="btn btn-outline-gold" style="margin-top:12px; width:100%; justify-content:center;" onclick="showToast('انضممت إلى التحدي 🎉')">انضم للتحدي</button>
+            </div>
+            <div class="post"><b style="color:var(--gold-bright);">نادي الكتاب</b>
+              <div style="margin-top:10px; font-size:13px; color:var(--text-muted);">مناقشة أسبوعية للروايات الطويلة</div>
+              <button class="btn btn-ghost" style="margin-top:12px; width:100%; justify-content:center;" onclick="showToast('تم إرسال طلب الانضمام')">طلب الانضمام</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI ASSISTANT -->
+      <section class="view" id="view-ai">
+        <div class="section-head"><h2>🤖 مساعد PageTrunter AI</h2></div>
+        <div class="ai-hero">
+          <div class="ai-hero-badge">مدعوم بالذكاء الاصطناعي</div>
+          <p>اسأل عن أي كتاب، اطلب ترشيحات على مزاجك، لخّص فصل، أو اتكلم مع المساعد عشان يدلّك على قراءتك الجاية.</p>
+        </div>
+        <div class="ai-quick-row">
+          <button class="ai-chip" onclick="aiAssistantAsk('اقترح لي كتاب حسب مزاجي')">✨ اقترح لي كتاب</button>
+          <button class="ai-chip" onclick="aiAssistantAsk('لخّص لي آخر كتاب قرأته')">📄 لخّص آخر كتاب</button>
+          <button class="ai-chip" onclick="aiAssistantAsk('رتّب لي خطة قراءة أسبوعية')">🗓️ خطة قراءة</button>
+        </div>
+        <div class="ai-chat-box" id="aiChatBox">
+          <div class="ai-msg bot">أهلًا! أنا مساعد PageTrunter الذكي 🤖 — قولّي عايز تقرا إيه النهاردة؟</div>
+        </div>
+        <div class="ai-input-row">
+          <input id="aiChatInput" type="text" placeholder="اكتب سؤالك هنا..." onkeydown="if(event.key==='Enter') sendAiMessage()">
+          <button class="btn btn-gold" onclick="sendAiMessage()">إرسال</button>
+        </div>
+      </section>
+
+      <!-- PREMIUM / PLUS -->
+      <section class="view" id="view-premium">
+        <div class="section-head"><h2 data-i18n="title_premium">PageTrunter Plus 💎</h2></div>
+        <div class="trial-banner">
+          <div class="ico">🎁</div>
+          <div>
+            <div id="trialLine">أول 14 يومًا مجانًا بالكامل — ألغِ في أي وقت قبل انتهاء التجربة ولن يُخصم منك شيء.</div>
+            <div class="fine">اشتراك أصلي ١٠٠٪، بدون رسوم خفية — يمكنك الإلغاء من الإعدادات في أي لحظة.</div>
+          </div>
+        </div>
+        <div class="plans">
+          <div class="plan-card">
+            <div style="color:var(--text-muted); font-size:13px;">مجانية</div>
+            <div class="price">0<span style="font-size:14px;"> ج.م</span></div>
+            <ul><li>الوصول لآلاف الكتب المجانية</li><li>إعلانات بين الحين والآخر</li><li>شراء الكتب المدفوعة فرديًا</li></ul>
+            <button class="btn btn-ghost" style="width:100%; justify-content:center;" disabled>خطتك الحالية</button>
+          </div>
+          <div class="plan-card plus featured">
+            <div class="plan-badge">Plus — الأكثر طلبًا</div>
+            <div style="color:var(--plus-bright); font-size:13px; font-weight:700; margin-top:8px;">شهري</div>
+            <div class="price">49<span style="font-size:14px;"> ج.م/شهر</span></div>
+            <ul><li>بدون إعلانات نهائيًا</li><li>تنزيل غير محدود</li><li>ذكاء اصطناعي غير محدود</li><li>قراءة صوتية وترجمة فورية</li></ul>
+            <button class="btn btn-gold" style="width:100%; justify-content:center;" onclick="subscribe('شهري')">🎁 ابدأ التجربة المجانية</button>
+          </div>
+          <div class="plan-card plus">
+            <div style="color:var(--plus-bright); font-size:13px; font-weight:700;">سنوي — أفضل قيمة</div>
+            <div class="price">399<span style="font-size:14px;"> ج.م/سنة</span></div>
+            <ul><li>كل مزايا الشهري</li><li>خصم يوازي شهرين مجانًا</li><li>مزامنة سحابية غير محدودة</li><li>ثيمات حصرية</li></ul>
+            <button class="btn btn-outline-gold" style="width:100%; justify-content:center;" onclick="subscribe('سنوي')">🎁 ابدأ التجربة المجانية</button>
+          </div>
+          <div class="plan-card plus">
+            <div style="color:var(--plus-bright); font-size:13px; font-weight:700;">العائلة</div>
+            <div class="price">699<span style="font-size:14px;"> ج.م/سنة</span></div>
+            <ul><li>حتى 5 حسابات</li><li>كل مزايا السنوي</li><li>رقابة أبوية</li></ul>
+            <button class="btn btn-outline-gold" style="width:100%; justify-content:center;" onclick="subscribe('العائلة')">🎁 ابدأ التجربة المجانية</button>
+          </div>
+        </div>
+        <div class="pay-icons">
+          <span>💳 Visa</span><span>💳 Mastercard</span><span>📱 فودافون كاش</span><span>🏦 تحويل بنكي</span>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="view" id="view-settings">
+        <div class="section-head"><h2 data-i18n="title_settings">الإعدادات</h2></div>
+        <div class="settings-grid">
+          <div class="settings-card">
+            <h3>المظهر</h3>
+            <div class="setting-row">الثيم
+              <div class="theme-swatches">
+                <div class="theme-swatch active" data-theme="theme-dark" style="background:#0A1930;" onclick="setTheme('theme-dark',this)"></div>
+                <div class="theme-swatch" data-theme="theme-light" style="background:#F6F1E4; border-color:#ccc;" onclick="setTheme('theme-light',this)"></div>
+                <div class="theme-swatch" data-theme="theme-sepia" style="background:#EFE1C6;" onclick="setTheme('theme-sepia',this)"></div>
+                <div class="theme-swatch" data-theme="theme-amoled" style="background:#000;" onclick="setTheme('theme-amoled',this)"></div>
+              </div>
+            </div>
+            <div class="setting-row">الرسوم المتحركة <div class="switch on" onclick="toggleSwitch(this)"><div class="dot"></div></div></div>
+          </div>
+          <div class="settings-card">
+            <h3>اللغة</h3>
+            <div class="setting-row">لغة الواجهة
+              <select class="small-select" id="langSelect" onchange="changeLang(this.value)">
+                <option value="ar">العربية</option>
+                <option value="en">English</option>
+                <option value="fr">Français</option>
+                <option value="es">Español</option>
+                <option value="de">Deutsch</option>
+                <option value="it">Italiano</option>
+                <option value="pt">Português</option>
+                <option value="tr">Türkçe</option>
+                <option value="ru">Русский</option>
+                <option value="ja">日本語</option>
+                <option value="ko">한국어</option>
+                <option value="zh">中文</option>
+              </select>
+            </div>
+          </div>
+          <div class="settings-card">
+            <h3>الإشعارات</h3>
+            <div class="setting-row">كتب جديدة <div class="switch on" onclick="toggleSwitch(this)"><div class="dot"></div></div></div>
+            <div class="setting-row">تعليقات وإعجابات <div class="switch on" onclick="toggleSwitch(this)"><div class="dot"></div></div></div>
+            <div class="setting-row">عروض وخصومات <div class="switch" onclick="toggleSwitch(this)"><div class="dot"></div></div></div>
+          </div>
+          <div class="settings-card">
+            <h3>الأمان</h3>
+            <div class="setting-row">قفل البصمة <div class="switch" onclick="toggleSwitch(this)"><div class="dot"></div></div></div>
+            <div class="setting-row">التحقق بخطوتين <div class="switch" onclick="toggleSwitch(this)"><div class="dot"></div></div></div>
+            <button class="btn btn-ghost" style="width:100%; justify-content:center; margin-top:10px;" onclick="showToast('تم عرض سجل الدخول')">سجل الدخول</button>
+          </div>
+          <div class="settings-card">
+            <h3>التخزين والذاكرة المؤقتة</h3>
+            <div class="setting-row">حجم الكاش المستخدم <b style="color:var(--gold-bright);">312 MB</b></div>
+            <button class="btn btn-danger" style="width:100%; justify-content:center; margin-top:10px;" onclick="showToast('تم مسح الذاكرة المؤقتة')">مسح الكاش</button>
+          </div>
+          <div class="settings-card">
+            <h3>النسخ الاحتياطي السحابي</h3>
+            <div class="setting-row">مزامنة تلقائية <div class="switch on" onclick="toggleSwitch(this)"><div class="dot"></div></div></div>
+            <button class="btn btn-outline-gold" style="width:100%; justify-content:center; margin-top:10px;" onclick="showToast('تم إنشاء نسخة احتياطية ✅')">نسخ احتياطي الآن</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN -->
+      <section class="view" id="view-admin">
+        <div class="section-head"><h2 data-i18n="title_admin">لوحة تحكم الإدارة</h2></div>
+        <div class="admin-grid">
+          <div class="admin-card"><b>48,204</b><span style="color:var(--text-muted); font-size:12px;">مستخدم مسجل</span></div>
+          <div class="admin-card"><b id="adminBookCount">—</b><span style="color:var(--text-muted); font-size:12px;">كتاب في المنصة</span></div>
+          <div class="admin-card"><b>1,204</b><span style="color:var(--text-muted); font-size:12px;">اشتراك مميز نشط</span></div>
+          <div class="admin-card"><b>16</b><span style="color:var(--text-muted); font-size:12px;">قسم رئيسي</span></div>
+        </div>
+        <div class="section-head"><h2>آخر الكتب المضافة</h2></div>
+        <table class="admin-table" id="adminTable">
+          <thead><tr><th>العنوان</th><th>القسم</th><th>المؤلف</th><th>الحالة</th><th>إجراء</th></tr></thead>
+          <tbody id="adminTableBody"></tbody>
+        </table>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- Bottom nav (mobile) -->
+<nav class="bottom-nav">
+  <ul>
+    <li class="active" data-nav="home"><span>🏠</span><span data-i18n="nav_home">الرئيسية</span></li>
+    <li data-nav="search"><span>🔍</span><span data-i18n="nav_search">البحث</span></li>
+    <li data-nav="library" data-tab="favorites"><span>❤️</span><span data-i18n="nav_favorites">المفضلة</span></li>
+    <li data-nav="downloads"><span>📥</span><span data-i18n="nav_downloads">التنزيلات</span></li>
+    <li data-nav="library" data-tab="current"><span>📚</span><span data-i18n="nav_library">مكتبتي</span></li>
+  </ul>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<!-- Payment modal (checkout for paid books & Plus subscriptions) -->
+<div class="modal-overlay" id="payOverlay" onclick="if(event.target===this) closePayModal()">
+  <div class="pay-modal">
+    <button class="pay-close" onclick="closePayModal()">✕</button>
+    <div id="payModalBody"></div>
+  </div>
+</div>
+
+<!-- Auth modal (sign in / sign up) -->
+<div class="modal-overlay" id="authOverlay" onclick="if(event.target===this) closeAuthModal()">
+  <div class="pay-modal">
+    <button class="pay-close" onclick="closeAuthModal()">✕</button>
+    <div id="authModalBody"></div>
+  </div>
+</div>
+
+<script>
+/* ============ DATA (all sample / placeholder — original names, not real copyrighted titles) ============ */
+const CATEGORIES = [
+  {id:'hero-a', name:'أبطال عالميون', ico:'🦸', color1:'#B5533C', color2:'#7A2E1D'},
+  {id:'hero-b', name:'أساطير الظلام', ico:'🦇', color1:'#1B3A6B', color2:'#0A1930'},
+  {id:'cartoon', name:'كوميكس وكرتون', ico:'🎨', color1:'#2A4E8C', color2:'#122B52'},
+  {id:'books', name:'كتب', ico:'📚', color1:'#6B4F2A', color2:'#3A2A15'},
+  {id:'novels', name:'روايات', ico:'📜', color1:'#4A3A6B', color2:'#241B3A'},
+  {id:'manga', name:'مانجا', ico:'📖', color1:'#8C2A4E', color2:'#3A1224'},
+  {id:'manhwa', name:'مانهوا', ico:'🇰🇷', color1:'#2A8C6B', color2:'#123A2A'},
+  {id:'manhua', name:'مانخوا', ico:'🇨🇳', color1:'#8C6B2A', color2:'#3A2A12'},
+  {id:'audio', name:'كتب صوتية', ico:'🎧', color1:'#3A6B8C', color2:'#12243A'},
+  {id:'kids', name:'كتب أطفال', ico:'👶', color1:'#C9A24A', color2:'#8C6B2A'},
+  {id:'edu', name:'كتب تعليمية', ico:'🎓', color1:'#2A6B8C', color2:'#12243A'},
+  {id:'mag', name:'مجلات وصحف', ico:'📰', color1:'#5A5A5A', color2:'#2A2A2A'},
+  {id:'uni', name:'كتب جامعية', ico:'📚', color1:'#3A5A8C', color2:'#122A4A'},
+  {id:'rare', name:'كتب نادرة', ico:'📖', color1:'#8C4A2A', color2:'#3A1E12'},
+  {id:'short', name:'قصص قصيرة', ico:'✍️', color1:'#6B2A8C', color2:'#2A123A'},
+];
+
+const AUTHORS = ['سارة المصري','كريم عبد الله','لونا هان','مايك تورنر','ريم الشامي','هيرو ساتو','عمر فتحي','دانا وايلد','يوكي أساهي','مروان صبري','ياسمين توفيق','ألكسندر رايت','هانا كيم','سيف الدين ناجي','ميا فونتين'];
+
+/* Descriptor bank used to expand a handful of base titles per category into
+   thousands of distinguishable entries (edition / arc labels), without
+   resorting to repeating "الجزء N" thousands of times back-to-back. */
+const DESCRIPTORS = ['الطبعة الموسّعة','الفصل الأول','الفصل الثاني','النسخة الذهبية','عودة الأسطورة','حلقة جديدة','ملحق خاص','الجزء المفقود','نسخة المعجبين','الفصل الأخير','بداية جديدة','النسخة الكاملة','حكاية جانبية','الفصل الصفر','نسخة الذكرى','عالم موازٍ','ملف سرّي','الفصل المنسي','النسخة المصوّرة','قصة الخلفية','عودة الفريق','الفصل المظلم','نسخة محدودة','الفصل الأخضر','حكاية الشتاء','الفصل الأزرق','نسخة الناشر','فصل إضافي','عالم جديد','النسخة الفضية'];
+
+function sampleTitleAt(cat, i){
+  const map = TITLE_MAP;
+  const arr = map[cat.id] || ['كتاب بلا عنوان'];
+  const base = arr[i % arr.length];
+  if(i < arr.length) return base;
+  const cycle = Math.floor(i/arr.length);
+  const descriptor = DESCRIPTORS[cycle % DESCRIPTORS.length];
+  const volume = Math.floor(cycle/DESCRIPTORS.length) + 1;
+  return volume > 1 ? `${base}: ${descriptor} — المجلد ${volume}` : `${base}: ${descriptor}`;
+}
+
+function makeBooks(cat, n, startId){
+  const out = [];
+  for(let i=0;i<n;i++){
+    const id = startId + i;
+    const price = 5 + ((id*7) % 12) * 5; // 5..60 EGP, multiples of 5
+    out.push({
+      id,
+      title: sampleTitleAt(cat, i),
+      author: AUTHORS[(id) % AUTHORS.length],
+      cat: cat.id,
+      catName: cat.name,
+      color1: cat.color1, color2: cat.color2,
+      rating: (3.6 + (id % 14)/10).toFixed(1),
+      views: 1200 + (id*137)%48000,
+      downloads: 300 + (id*91)%9000,
+      pages: 80 + (id*13)%420,
+      year: 2016 + (id % 9),
+      lang: ['العربية','الإنجليزية','اليابانية','الكورية'][id%4],
+      free: id % 4 === 0,
+      premium: id % 5 === 0,
+      price,
+      desc: sampleDesc(cat)
+    });
+  }
+  return out;
+}
+const TITLE_MAP = {
+  'hero-a':['حارس المدينة الفولاذي','ظل النسر الأزرق','فرقة الحماة السبعة','أسطورة الدرع الذهبي','عهد الأبطال الجدد'],
+  'hero-b':['ليل غوثام البديل','صائد الظلام الأخير','قناع الغراب الأسود','عرش المدينة المظلمة','انتقام الوطواط الصامت'],
+  'cartoon':['مغامرات الحي الملون','فريق الفوضى المرحة','قصص الحديقة السرية','عالم الألوان المفقودة','رحلة الكرتون الكبرى'],
+  'books':['في ظلال الذاكرة','رسائل لم تُرسل','حكاية مدينة منسية','الطريق إلى الشمال','ما بين السطور'],
+  'novels':['موسم الرياح الجنوبية','ابنة البحر القديم','ليالي القاهرة الأخيرة','عندما يهدأ النهر','قصر الرمل الأبيض'],
+  'manga':['ساموراي الفجر الأخير','مدرسة الأرواح الصغيرة','بطل بلا اسم','نادي الرسم الغريب','أسطورة النينجا الصامت'],
+  'manhwa':['برج المصير اللامتناهي','عودة اللاعب الأسطوري','قلب التنين المنسي','أكاديمية السحرة السريين','صياد الوحوش الأخير'],
+  'manhua':['سيد الأزمنة القديمة','طريق الخالد الأول','وريث السيف السماوي','أسطورة جبل النسر','ساحر الممالك التسعة'],
+  'audio':['حكايات الليل الهادئ','صوت من الماضي','رحلة في الصمت','همسات المدينة','قصص قبل النوم'],
+  'kids':['أرنوب يتعلم الشجاعة','مغامرة في غابة الألوان','النجمة الصغيرة الطيبة','حكاية القطة الفضولية','سفينة الأصدقاء'],
+  'edu':['أساسيات التفكير النقدي','مدخل إلى علم الفلك','قواعد الكتابة الإبداعية','فهم الذكاء الاصطناعي','مبادئ الاقتصاد المصغر'],
+  'mag':['مجلة الأفق الأسبوعية','صحيفة النبض اليومي','مجلة عالم التكنولوجيا','ملحق الثقافة والفن','مجلة الرحلات والسفر'],
+  'uni':['مبادئ الإحصاء التطبيقي','مقدمة في هندسة البرمجيات','أساسيات القانون التجاري','علم النفس المعرفي','مبادئ التسويق الحديث'],
+  'rare':['مخطوطة الصحراء القديمة','الطبعة الأولى المنسية','سجلات المدينة الغابرة','كتاب الحكماء الأخير','نسخة نادرة من الشرق'],
+  'short':['خمس دقائق قبل الفجر','حكاية على الرصيف','باب لم يُفتح','قصة في قطار الليل','ثلاث كلمات أخيرة']
+};
+function sampleTitle(cat, i){
+  const arr = TITLE_MAP[cat.id] || ['كتاب بلا عنوان'];
+  return arr[i % arr.length] + (i>=arr.length ? ' - الجزء '+(Math.floor(i/arr.length)+1) : '');
+}
+function sampleDesc(cat){
+  return `عمل تجريبي ضمن قسم "${cat.name}" — نص وصفي عام لأغراض العرض التوضيحي لتصميم المنصة. يتيح هذا الوصف للمستخدم معاينة شكل صفحة تفاصيل الكتاب: طول النص، تنسيق الفقرات، ومكان ظهور الوسوم والتقييمات، دون الإشارة إلى أي عمل أدبي حقيقي.`;
+}
+
+const HERO_SERIES = {
+  'hero-a': ['الصقر الفولاذي','العاصفة القرمزية','الحارس الرعدي','النسر الأزرق','الشعلة الحمراء','درع الفجر'],
+  'hero-b': ['ظل الغراب','صياد الليل','قناع الرماد','عرش العتمة','الوطواط الصامت','سيف الكسوف']
+};
+const GENRES = [
+  {id:'scifi', name:'خيال علمي'},
+  {id:'horror', name:'رعب'},
+  {id:'fantasy', name:'فانتازيا'},
+  {id:'romance', name:'رومانسي'},
+  {id:'mystery', name:'غموض وتشويق'},
+  {id:'historical', name:'تاريخي'},
+];
+function makeHeroBooks(cat, startId, volumesPerHero){
+  const out = [];
+  let id = startId;
+  HERO_SERIES[cat.id].forEach(hero=>{
+    for(let v=1; v<=volumesPerHero; v++){
+      const price = 5 + ((id*7) % 12) * 5;
+      out.push({
+        id, title:`${hero} — المجلد ${v}`, author: AUTHORS[id % AUTHORS.length], cat:cat.id, catName:cat.name,
+        hero, color1:cat.color1, color2:cat.color2, rating:(3.6+(id%14)/10).toFixed(1),
+        views:1200+(id*137)%48000, downloads:300+(id*91)%9000, pages:80+(id*13)%420,
+        year:2016+(id%9), lang:['العربية','الإنجليزية','اليابانية','الكورية'][id%4],
+        free:id%4===0, premium:id%5===0, price,
+        desc:`عمل تجريبي ضمن سلسلة "${hero}" (شخصية خيالية أصلية لأغراض العرض التوضيحي فقط، وليست شخصية حقيقية من أي عمل منشور). المجلد ${v} من السلسلة.`
+      });
+      id++;
+    }
+  });
+  return out;
+}
+function makeNovelBooks(cat, n, startId){
+  const out = [];
+  for(let i=0;i<n;i++){
+    const id = startId+i;
+    const genre = GENRES[i % GENRES.length];
+    const price = 5 + ((id*7) % 12) * 5;
+    out.push({
+      id, title: sampleTitleAt(cat,i) + ` (${genre.name})`, author: AUTHORS[id%AUTHORS.length], cat:cat.id, catName:cat.name,
+      genre:genre.id, genreName:genre.name, color1:cat.color1, color2:cat.color2,
+      rating:(3.6+(id%14)/10).toFixed(1), views:1200+(id*137)%48000, downloads:300+(id*91)%9000,
+      pages:80+(id*13)%420, year:2016+(id%9), lang:['العربية','الإنجليزية','اليابانية','الكورية'][id%4],
+      free:id%4===0, premium:id%5===0, price, desc: sampleDesc(cat) + ` النوع: ${genre.name}.`
+    });
+  }
+  return out;
+}
+
+/* Library scale: generous per-category counts push the total catalogue
+   comfortably past 9,999 titles. Each category's id range is offset by the
+   exact size of the previous batch (plus a small buffer) so ids never collide. */
+let BOOKS = [];
+let idc = 1000;
+const HERO_VOLUMES_PER_CHARACTER = 70; // 6 characters x 70 volumes x 2 hero categories = 840 titles
+const NOVEL_COUNT = 820;
+const STANDARD_CATEGORY_COUNT = 800; // x12 remaining categories = 9,600 titles
+CATEGORIES.forEach(c=>{
+  let batch;
+  if(c.id==='hero-a' || c.id==='hero-b'){ batch = makeHeroBooks(c, idc, HERO_VOLUMES_PER_CHARACTER); }
+  else if(c.id==='novels'){ batch = makeNovelBooks(c, NOVEL_COUNT, idc); }
+  else { batch = makeBooks(c, STANDARD_CATEGORY_COUNT, idc); }
+  BOOKS = BOOKS.concat(batch);
+  idc += batch.length + 10;
+});
+
+/* ============ STATE (in-memory only, resets on reload — no localStorage per platform policy) ============ */
+const state = {
+  favorites: new Set([1002, 1013, 1041]),
+  later: new Set([1021]),
+  current: new Set([1003, 1031, 1052]),
+  completed: new Set([1004,1005,1006,1007,1008,1009,1010,1011]),
+  archive: new Set(),
+  downloads: new Map(),
+  achievements: new Set(),
+  purchased: new Set(),      // individually-bought paid books (id set)
+  isPlus: false,              // active Plus/Premium subscription (any tier)
+  planName: null,             // 'شهري' | 'سنوي' | 'العائلة'
+  trialUsed: false,           // whether the one-time 14-day free trial was claimed
+  currentLibTab: 'favorites',
+  currentBook: null,
+  readerFont: 18,
+  readerFamily: "'Cairo', serif",
+  readerTheme: '',
+  posts: [
+    {user:'نور الهدى', text:'ترشيح المانهوا الجديدة كان رائع، خلصتها في يومين!', likes:24},
+    {user:'أحمد سامي', text:'ميزة تلخيص الفصل بالذكاء الاصطناعي وفرت عليا وقت كتير 🙌', likes:41}
+  ]
+};
+
+const ACHIEVEMENTS = [
+  {id:'first_book', ico:'📗', name:'أول كتاب', desc:'افتح أول كتاب لك'},
+  {id:'first_novel', ico:'📕', name:'أول رواية', desc:'اقرأ أول رواية'},
+  {id:'first_manga', ico:'📙', name:'أول مانجا', desc:'اقرأ أول مانجا'},
+  {id:'pages_100', ico:'📄', name:'100 صفحة', desc:'اقرأ 100 صفحة'},
+  {id:'pages_1000', ico:'📑', name:'1000 صفحة', desc:'اقرأ 1000 صفحة'},
+  {id:'books_10', ico:'📚', name:'10 كتب', desc:'أكمل 10 كتب'},
+  {id:'books_50', ico:'🏅', name:'50 كتاب', desc:'أكمل 50 كتاب'},
+  {id:'books_100', ico:'🥇', name:'100 كتاب', desc:'أكمل 100 كتاب'},
+  {id:'hours_1000', ico:'⏳', name:'1000 ساعة', desc:'1000 ساعة قراءة'},
+  {id:'pro_reader', ico:'🎖️', name:'قارئ محترف', desc:'استخدم كل أدوات القارئ'},
+  {id:'manga_master', ico:'👑', name:'سيد المانجا', desc:'أكمل 20 مانجا'},
+  {id:'legend', ico:'🌟', name:'أسطورة PageTrunter', desc:'افتح كل الإنجازات الأخرى'},
+];
+state.achievements.add('first_book'); // starter unlock for demo
+
+/* ============ RENDER HELPERS ============ */
+function coverStyle(b){ return `background:linear-gradient(150deg, ${b.color1}, ${b.color2});`; }
+
+function isPaidBook(b){ return !b.free && !b.premium; }
+function ownsBook(b){ return state.isPlus || state.purchased.has(b.id) || !isPaidBook(b); }
+function bookCardHTML(b, big){
+  const fav = state.favorites.has(b.id) ? '❤️' : '🤍';
+  const tag = b.free ? 'مجاني' : (b.premium ? 'Plus 💎' : `${b.price} ج.م`);
+  const priceLine = isPaidBook(b) && !ownsBook(b) ? `<div class="book-price">🛒 ${b.price} ج.م</div>` : '';
+  return `<div class="book-card" onclick="openBook(BOOKS.find(x=>x.id===${b.id}))">
+    <div class="cover" style="${coverStyle(b)}">
+      <span class="tag">${tag}</span>
+      <span class="fav-quick" onclick="event.stopPropagation(); toggleFav(${b.id})">${fav}</span>
+      <span class="cover-title">${b.title}</span>
+    </div>
+    <div class="book-meta">
+      <div class="t">${b.title}</div>
+      <div class="a">${b.author}</div>
+      <div class="stars">${'★'.repeat(Math.round(b.rating))}${'☆'.repeat(5-Math.round(b.rating))} ${b.rating}</div>
+      ${priceLine}
+    </div>
+  </div>`;
+}
+/* Native ad slots — clearly labeled, dismissible at the app level via Plus (see body.is-plus in CSS) */
+const NATIVE_ADS = [
+  {ico:'📱', t:'تطبيق تعلّم اللغات', cta:'جرّب مجانًا'},
+  {ico:'🎧', t:'سماعات لاسلكية جديدة', cta:'تسوّق الآن'},
+  {ico:'☕', t:'عرض خاص من كافيه القراءة', cta:'اطلب الآن'},
+  {ico:'🎮', t:'إصدار جديد من لعبتك المفضلة', cta:'اكتشف المزيد'},
+];
+function adCardHTML(i){
+  const ad = NATIVE_ADS[i % NATIVE_ADS.length];
+  return `<div class="ad-card" onclick="showToast('هذا مكان إعلاني تجريبي — لا يوجد إعلان حقيقي هنا')">
+    <span class="ad-label">إعلان</span>
+    <div class="ico">${ad.ico}</div>
+    <div class="t">${ad.t}</div>
+    <div class="cta">${ad.cta} ←</div>
+  </div>`;
+}
+function renderRow(elId, list, withAds){
+  let html = list.map(b=>bookCardHTML(b)).join('');
+  if(withAds && !state.isPlus && list.length >= 4){ html += adCardHTML(elId.length); }
+  document.getElementById(elId).innerHTML = html;
+}
+
+function renderHome(){
+  document.getElementById('homeCategories').innerHTML = CATEGORIES.map(c=>`
+    <div class="cat-chip" onclick="openCategory('${c.id}')">
+      <div class="ico">${c.ico}</div>
+      <div class="name">${c.name}</div>
+      <div class="count">${BOOKS.filter(b=>b.cat===c.id).length} كتاب</div>
+    </div>`).join('');
+
+  document.getElementById('sidebarCategories').innerHTML = CATEGORIES.slice(0,8).map(c=>`
+    <li class="nav-item" onclick="openCategory('${c.id}')"><span class="ico">${c.ico}</span> ${c.name}</li>`).join('') +
+    `<li class="nav-item" style="color:var(--gold-bright);" data-nav="search">+ عرض كل الأقسام</li>`;
+
+  renderRow('row-continue', [...state.current].map(id=>BOOKS.find(b=>b.id===id)));
+  renderRow('row-trending', BOOKS.filter((b,i)=>i%9===0).slice(0,10), true);
+  renderRow('row-editors', BOOKS.filter((b,i)=>i%11===2).slice(0,10));
+  renderRow('row-new', [...BOOKS].sort((a,b)=>b.year-a.year).slice(0,10), true);
+  renderRow('row-free', BOOKS.filter(b=>b.free).slice(0,10));
+  const countEl = document.getElementById('homeBookCount');
+  if(countEl) countEl.textContent = BOOKS.length.toLocaleString();
+
+  const shelf = document.getElementById('heroShelf');
+  const sample = BOOKS.filter((b,i)=>i%23===0).slice(0,8);
+  shelf.innerHTML = sample.map((b,i)=>`<div class="fan-book" style="${coverStyle(b)}; transform:rotate(${(i-4)*4}deg) translateY(${Math.abs(i-4)*6}px);" onclick="openBook(BOOKS.find(x=>x.id===${b.id}))">${b.title.slice(0,14)}</div>`).join('');
+}
+
+/* ---- Category filters / Search ---- */
+let activeCatFilter = 'all';
+let activeGenreFilter = 'all';
+function renderCategoryFilters(){
+  document.getElementById('categoryFilters').innerHTML =
+    `<button class="chip-btn ${activeCatFilter==='all'?'active':''}" onclick="filterCat('all')">الكل</button>` +
+    CATEGORIES.map(c=>`<button class="chip-btn ${activeCatFilter===c.id?'active':''}" onclick="filterCat('${c.id}')">${c.ico} ${c.name}</button>`).join('');
+  const genreBox = document.getElementById('genreFilters');
+  if(activeCatFilter === 'novels'){
+    genreBox.style.display = 'flex';
+    genreBox.innerHTML = `<button class="chip-btn ${activeGenreFilter==='all'?'active':''}" onclick="filterGenre('all')">كل الأنواع</button>` +
+      GENRES.map(g=>`<button class="chip-btn ${activeGenreFilter===g.id?'active':''}" onclick="filterGenre('${g.id}')">${g.name}</button>`).join('');
+  } else {
+    genreBox.style.display = 'none';
+  }
+}
+function filterCat(id){ activeCatFilter = id; activeGenreFilter='all'; renderCategoryFilters(); runSearch(); }
+function filterGenre(id){ activeGenreFilter = id; renderCategoryFilters(); runSearch(); }
+function openCategory(id){
+  activeCatFilter = id; activeGenreFilter='all';
+  goTo('search');
+  renderCategoryFilters();
+  document.getElementById('topSearch').value='';
+  runSearch();
+}
+function runSearch(){
+  const q = document.getElementById('topSearch').value.trim();
+  let list = BOOKS;
+  if(activeCatFilter !== 'all') list = list.filter(b=>b.cat===activeCatFilter);
+  if(activeCatFilter === 'novels' && activeGenreFilter !== 'all') list = list.filter(b=>b.genre===activeGenreFilter);
+  if(q) list = list.filter(b=> b.title.includes(q) || b.author.includes(q) || b.catName.includes(q) || (b.hero && b.hero.includes(q)));
+  document.getElementById('searchTitle').textContent = activeCatFilter==='all' ? (q? 'نتائج البحث' : 'كل الكتب') : CATEGORIES.find(c=>c.id===activeCatFilter).name;
+  document.getElementById('searchCount').textContent = list.length + ' نتيجة';
+  document.getElementById('searchResults').innerHTML = list.slice(0,80).map(b=>bookCardHTML(b)).join('') || `<div class="empty-state"><div class="ico">📭</div>لا توجد نتائج مطابقة</div>`;
+}
+document.getElementById('topSearch').addEventListener('input', ()=>{ if(!document.getElementById('view-search').classList.contains('active')) goTo('search'); runSearch(); });
+
+/* ---- Book detail ---- */
+function openBook(b){
+  if(!b) return;
+  state.currentBook = b;
+  if(!state.achievements.has('first_book')){ unlockAch('first_book'); }
+  const isFav = state.favorites.has(b.id);
+  const isLater = state.later.has(b.id);
+  const paid = isPaidBook(b);
+  const owned = ownsBook(b);
+  const primaryAction = (paid && !owned)
+    ? `<button class="btn btn-gold" onclick="openPayModal({type:'book', bookId:${b.id}})">🛒 شراء الكتاب — ${b.price} ج.م</button>`
+    : `<button class="btn btn-gold" onclick="openReader(${b.id})">📖 قراءة الآن</button>`;
+  const downloadAction = (paid && !owned)
+    ? `<button class="btn btn-outline-gold" disabled style="opacity:.5; cursor:not-allowed;" title="اشترِ الكتاب أولًا للتنزيل">📥 تنزيل (بعد الشراء)</button>`
+    : `<button class="btn btn-outline-gold" onclick="startDownload(${b.id})">📥 تنزيل</button>`;
+  document.getElementById('view-detail').innerHTML = `
+    <button class="btn btn-ghost" style="margin-bottom:18px;" data-nav="search">→ رجوع</button>
+    <div class="detail-wrap">
+      <div class="detail-cover">
+        <div class="cover" style="${coverStyle(b)}"><span class="cover-title">${b.title}</span></div>
+        <div class="detail-actions">
+          ${primaryAction}
+          ${downloadAction}
+          <button class="btn btn-ghost" onclick="toggleFav(${b.id}); openBook(BOOKS.find(x=>x.id===${b.id}))">${isFav?'💔 إزالة من المفضلة':'❤️ أضف للمفضلة'}</button>
+          <button class="btn btn-ghost" onclick="toggleLater(${b.id}); openBook(BOOKS.find(x=>x.id===${b.id}))">${isLater?'✅ في قائمة لاحقًا':'🕒 اقرأ لاحقًا'}</button>
+          <button class="btn btn-ghost" onclick="showToast('تم نسخ رابط المشاركة 🔗')">🔗 مشاركة</button>
+        </div>
+      </div>
+      <div class="detail-info">
+        <h1>${b.title}</h1>
+        <div class="sub">تأليف ${b.author} · ${b.catName} · ${b.year}</div>
+        <div class="meta-pills">
+          <span>📄 ${b.pages} صفحة</span><span>🌐 ${b.lang}</span><span>⭐ ${b.rating}</span>
+          <span>👁 ${b.views.toLocaleString()} مشاهدة</span><span>📥 ${b.downloads.toLocaleString()} تنزيل</span>
+          <span>${b.free ? 'مجاني' : (b.premium ? 'ضمن Plus 💎' : (owned ? 'تم الشراء ✅' : `${b.price} ج.م 🛒`))}</span>
+        </div>
+        <p class="detail-desc">${b.desc}</p>
+        <div class="stat-row">
+          <div><b>${b.rating}</b>التقييم</div>
+          <div><b>${Math.floor(b.views/40)}</b>المراجعات</div>
+          <div><b>${Math.floor(b.downloads/12)}</b>الإعجابات</div>
+        </div>
+        <div class="rate-row">قيّم الكتاب:
+          <span style="font-size:20px; cursor:pointer; letter-spacing:4px;">
+            ${[1,2,3,4,5].map(n=>`<span onclick="rateBook(${b.id},${n})">${n<=Math.round(b.rating)?'★':'☆'}</span>`).join('')}
+          </span>
+        </div>
+        <div class="ai-tools">
+          <button class="ai-chip" onclick="aiTool('summary')">🤖 تلخيص بالذكاء الاصطناعي</button>
+          <button class="ai-chip" onclick="aiTool('explain')">💡 اشرح لي هذا الكتاب</button>
+          <button class="ai-chip" onclick="aiTool('quiz')">📝 توليد اختبار قصير</button>
+          <button class="ai-chip" onclick="aiTool('quotes')">💬 أبرز الاقتباسات</button>
+        </div>
+        <div class="ai-output" id="aiOutput"></div>
+      </div>
+    </div>
+  `;
+  goTo('detail');
+}
+function aiTool(kind){
+  const out = document.getElementById('aiOutput');
+  const b = state.currentBook;
+  const responses = {
+    summary: `ملخص تجريبي: تدور أحداث "${b.title}" حول رحلة الشخصية الرئيسية عبر تحديات متتابعة، مع تطور تدريجي في العلاقات والصراع الأساسي حتى الوصول لحل يغيّر مسار القصة. (نص توضيحي لغرض العرض فقط)`,
+    explain: `شرح مبسّط: يقدّم هذا العمل ضمن قسم "${b.catName}" أسلوبًا سرديًا يعتمد على وتيرة متصاعدة، مناسب لمن يبحث عن قراءة سلسة دون تعقيد زائد.`,
+    quiz: `1) من هي الشخصية الرئيسية في "${b.title}"؟\n2) ما الحدث الذي غيّر مسار القصة؟\n3) كيف انتهت الرحلة؟ (أسئلة تجريبية تُولَّد تلقائيًا)`,
+    quotes: `"كل بداية تحمل في داخلها نهاية لم تُكتب بعد." — اقتباس تجريبي تمثيلي من عالم "${b.title}".`
+  };
+  out.textContent = responses[kind];
+  out.classList.add('show');
+}
+function rateBook(id, n){ showToast(`شكرًا لتقييمك: ${n} نجوم ⭐`); }
+
+/* ---- Favorites / Later / library toggles ---- */
+function toggleFav(id){
+  if(state.favorites.has(id)){ state.favorites.delete(id); showToast('أُزيل من المفضلة'); }
+  else{ state.favorites.add(id); showToast('أُضيف إلى المفضلة ❤️'); }
+  refreshCurrentView();
+}
+function toggleLater(id){
+  if(state.later.has(id)){ state.later.delete(id); }
+  else{ state.later.add(id); showToast('أُضيف إلى قائمة اقرأ لاحقًا 🕒'); }
+  refreshCurrentView();
+}
+function refreshCurrentView(){
+  if(document.getElementById('view-search').classList.contains('active')) runSearch();
+  if(document.getElementById('view-home').classList.contains('active')) renderHome();
+  if(document.getElementById('view-library').classList.contains('active')) renderLibrary();
+  if(document.getElementById('view-detail').classList.contains('active') && state.currentBook) openBook(BOOKS.find(x=>x.id===state.currentBook.id));
+}
+
+/* ---- Reader ---- */
+const SAMPLE_TEXT = [
+  "بدأت القصة في صباح هادئ، حيث لم يكن أحد يتوقع أن يتغيّر كل شيء بحلول المساء.",
+  "كانت الشخصية الرئيسية تسير في طريق طويل، تحمل معها أسئلة أكثر من الإجابات.",
+  "مع كل خطوة، بدت الأحداث أكثر تعقيدًا، لكنها في الوقت نفسه كشفت تفاصيل جديدة عن الحبكة.",
+  "توقفت لحظة عند مفترق الطرق، وتذكرت كل ما مرّت به منذ البداية.",
+  "القرار الذي اتخذته في تلك اللحظة، غيّر مسار الأحداث بالكامل.",
+  "هذا نص تجريبي عام يمثل محتوى القراءة داخل التطبيق، وليس نصًا من أي عمل حقيقي.",
+  "استمرت الرحلة، وكل فصل جديد كان يحمل مفاجأة تدفع القارئ للاستمرار.",
+  "وفي النهاية، أدركت أن كل ما مرّت به كان جزءًا من طريق أكبر لم تكمله بعد."
+];
+function openReader(id){
+  const b = BOOKS.find(x=>x.id===id);
+  state.current.add(id);
+  document.getElementById('view-reader').innerHTML = `
+    <button class="btn btn-ghost" style="margin-bottom:14px;" onclick="openBook(BOOKS.find(x=>x.id===${id}))">→ رجوع لتفاصيل الكتاب</button>
+    <div class="reader-shell">
+      <div class="reader-toolbar">
+        <span style="font-weight:700; font-size:13px;">${b.title}</span>
+        <div class="grow"></div>
+        <select class="small-select" onchange="setReaderTheme(this.value)">
+          <option value="">فاتح</option>
+          <option value="dark">داكن</option>
+          <option value="amoled">أسود AMOLED</option>
+          <option value="sepia">بني (Sepia)</option>
+        </select>
+        <select class="small-select" onchange="setFontSize(this.value)">
+          <option value="15">حجم صغير</option>
+          <option value="18" selected>حجم متوسط</option>
+          <option value="22">حجم كبير</option>
+          <option value="26">حجم كبير جدًا</option>
+        </select>
+        <button class="icon-btn" title="بحث داخل الكتاب" onclick="searchInBook()">🔍</button>
+        <button class="icon-btn" title="فهرس المحتويات" onclick="showToast('الفصل 1 - الفصل 2 - الفصل 3 ...')">📑</button>
+        <button class="icon-btn" title="إضافة علامة مرجعية" onclick="showToast('تم حفظ موضع القراءة 🔖')">🔖</button>
+        <button class="icon-btn" title="قراءة صوتية (TTS)" onclick="readAloud()">🔊</button>
+        <button class="icon-btn" title="ترجمة فورية" onclick="showToast('الترجمة الفورية متاحة للمشتركين المميزين 💎')">🌐</button>
+      </div>
+      <div class="reader-progress"><div class="reader-progress-fill" id="readerProgress"></div></div>
+      <div class="reader-body" id="readerBody" style="font-size:${state.readerFont}px;">
+        ${SAMPLE_TEXT.map(p=>`<p>${p}</p>`).join('')}
+      </div>
+    </div>
+  `;
+  goTo('reader');
+  setTimeout(()=>{ document.getElementById('readerProgress').style.width = '38%'; }, 200);
+  maybeUnlockReadingAchievements(b);
+}
+function setReaderTheme(t){ document.getElementById('readerBody').className = 'reader-body ' + t; }
+function setFontSize(px){ document.getElementById('readerBody').style.fontSize = px+'px'; }
+function searchInBook(){
+  const q = prompt('ابحث داخل نص الكتاب:');
+  if(!q) return;
+  const body = document.getElementById('readerBody');
+  const found = SAMPLE_TEXT.some(p=>p.includes(q));
+  showToast(found ? `تم العثور على "${q}" في النص` : 'لا توجد نتائج مطابقة داخل هذا الكتاب');
+}
+let speaking = false;
+function readAloud(){
+  if(!('speechSynthesis' in window)){ showToast('ميزة القراءة الصوتية غير مدعومة في هذا المتصفح'); return; }
+  if(speaking){ window.speechSynthesis.cancel(); speaking=false; showToast('تم إيقاف القراءة الصوتية'); return; }
+  const utter = new SpeechSynthesisUtterance(SAMPLE_TEXT.join(' '));
+  utter.lang = 'ar-SA'; utter.rate = 0.95;
+  utter.onend = ()=>{ speaking = false; };
+  window.speechSynthesis.speak(utter);
+  speaking = true;
+  showToast('بدأت القراءة الصوتية 🔊');
+}
+function maybeUnlockReadingAchievements(b){
+  unlockAch('pages_100');
+  if(b.catName==='روايات') unlockAch('first_novel');
+  if(b.catName==='مانجا') unlockAch('first_manga');
+}
+
+/* ---- Downloads ---- */
+function startDownload(id){
+  if(state.downloads.has(id)){ showToast('التنزيل قيد التقدم بالفعل'); return; }
+  state.downloads.set(id, 0);
+  showToast('بدأ التنزيل 📥');
+  renderDownloads();
+  const timer = setInterval(()=>{
+    let p = state.downloads.get(id) || 0;
+    p += 20 + Math.random()*20;
+    if(p>=100){ p=100; clearInterval(timer); }
+    state.downloads.set(id, p);
+    renderDownloads();
+  }, 500);
+}
+function renderDownloads(){
+  const list = [...state.downloads.entries()];
+  document.getElementById('dlCount').textContent = list.length + ' ملف';
+  document.getElementById('downloadsList').innerHTML = list.length ? list.map(([id,p])=>{
+    const b = BOOKS.find(x=>x.id===id);
+    return `<div class="dl-item">
+      <div class="mini-cover" style="${coverStyle(b)}"></div>
+      <div style="flex:1;">
+        <div style="font-size:13.5px; font-weight:700;">${b.title}</div>
+        <div class="dl-bar"><div class="dl-fill" style="width:${p}%;"></div></div>
+      </div>
+      <div style="font-size:12px; color:var(--text-muted); width:70px; text-align:left;">${Math.round(p)}%</div>
+      <button class="icon-btn" title="حذف" onclick="removeDownload(${id})">🗑️</button>
+    </div>`;
+  }).join('') : `<div class="empty-state"><div class="ico">📥</div>لا توجد تنزيلات حاليًا — تصفّح الكتب وابدأ التنزيل</div>`;
+}
+function removeDownload(id){ state.downloads.delete(id); renderDownloads(); showToast('تم حذف الملف'); }
+
+/* ---- Library ---- */
+function renderLibrary(){
+  document.querySelectorAll('#libraryTabs .tab-btn').forEach(btn=>{
+    btn.classList.toggle('active', btn.dataset.libtab === state.currentLibTab);
+  });
+  const map = {favorites: state.favorites, later: state.later, current: state.current, completed: state.completed, archive: state.archive};
+  const ids = [...map[state.currentLibTab]];
+  document.getElementById('libraryGrid').innerHTML = ids.length ? ids.map(id=>bookCardHTML(BOOKS.find(b=>b.id===id))).join('') :
+    `<div class="empty-state"><div class="ico">📭</div>لا توجد كتب في هذا القسم بعد</div>`;
+}
+document.querySelectorAll('#libraryTabs .tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{ state.currentLibTab = btn.dataset.libtab; renderLibrary(); });
+});
+
+/* ---- Achievements ---- */
+function unlockAch(id){
+  if(state.achievements.has(id)) return;
+  state.achievements.add(id);
+  const a = ACHIEVEMENTS.find(x=>x.id===id);
+  if(a) showToast(`إنجاز جديد مفتوح: ${a.name} 🏆`);
+  renderAchievements();
+}
+function renderAchievements(){
+  const html = ACHIEVEMENTS.map(a=>`
+    <div class="ach-card ${state.achievements.has(a.id)?'unlocked':''}">
+      <div class="ico">${a.ico}</div><div class="name">${a.name}</div><div class="desc">${a.desc}</div>
+    </div>`).join('');
+  document.getElementById('fullAchievements').innerHTML = html;
+  document.getElementById('achCount').textContent = `${state.achievements.size} / ${ACHIEVEMENTS.length} مفتوح`;
+  document.getElementById('profileAchievements').innerHTML = ACHIEVEMENTS.filter(a=>state.achievements.has(a.id)).slice(0,4).map(a=>`
+    <div class="ach-card unlocked"><div class="ico">${a.ico}</div><div class="name">${a.name}</div><div class="desc">${a.desc}</div></div>`).join('') || '<div class="empty-state">لا توجد إنجازات بعد</div>';
+}
+
+/* ---- Community ---- */
+function renderPosts(){
+  document.getElementById('postsList').innerHTML = state.posts.map((p,i)=>`
+    <div class="post">
+      <div class="post-head"><div class="mini-av">${p.user[0]}</div><b style="font-size:13px;">${p.user}</b></div>
+      <div style="font-size:13.5px; line-height:1.7;">${p.text}</div>
+      <div class="post-actions"><span onclick="likePost(${i})" style="cursor:pointer;">👍 ${p.likes}</span><span>💬 تعليق</span><span>↗️ مشاركة</span></div>
+    </div>`).join('');
+}
+function likePost(i){ state.posts[i].likes++; renderPosts(); }
+function addPost(){
+  const input = document.getElementById('newPostInput');
+  if(!input.value.trim()) return;
+  state.posts.unshift({user:'أنت', text: input.value.trim(), likes:0});
+  input.value='';
+  renderPosts();
+  showToast('تم نشر منشورك ✅');
+}
+
+/* ---- Settings ---- */
+function setTheme(theme, el){
+  document.body.className = theme === 'theme-dark' ? '' : theme.replace('theme-','theme-');
+  document.querySelectorAll('.theme-swatch').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  showToast('تم تغيير المظهر');
+}
+function toggleSwitch(el){ el.classList.toggle('on'); }
+
+/* ============ I18N — 12 languages for the app UI chrome ============ */
+const RTL_LANGS = ['ar'];
+const I18N = {
+  ar:{brand_tagline:'منصة القراءة', nav_home:'الرئيسية', nav_search:'البحث', nav_favorites:'المفضلة', nav_downloads:'التنزيلات', nav_library:'مكتبتي', nav_profile:'الملف الشخصي', nav_achievements:'الإنجازات', nav_community:'المجتمع', nav_premium:'الاشتراك المميز', nav_settings:'الإعدادات', nav_admin:'لوحة التحكم', hero_eyebrow:'النسخة 1.0 — منصة القراءة العالمية', hero_title:'كل كتاب، كل قصة، في مكان واحد — يقرأ معك، ويفهم معك.', hero_desc:'تصفّح الكوميكس، الروايات، المانجا، المانهوا، والكتب الصوتية، مع أدوات ذكاء اصطناعي تلخّص، تشرح، وتجاوبك أثناء القراءة.', btn_explore:'ابدأ الاستكشاف', btn_continue:'تابع القراءة', sec_sections:'الأقسام', sec_continue:'تابع القراءة', sec_trending:'الأكثر رواجًا', sec_editors:'اختيارات المحررين', sec_new:'إصدارات جديدة', sec_free:'كتب مجانية', title_library:'مكتبتي', tab_favorites:'المفضلة', tab_later:'اقرأ لاحقًا', tab_current:'أقرأ الآن', tab_completed:'مكتمل', tab_archive:'الأرشيف', title_downloads:'مدير التنزيلات', title_achievements:'نظام الإنجازات', title_community:'المجتمع', title_premium:'الاشتراك المميز', title_settings:'الإعدادات', title_admin:'لوحة تحكم الإدارة'},
+  en:{brand_tagline:'READING PLATFORM', nav_home:'Home', nav_search:'Search', nav_favorites:'Favorites', nav_downloads:'Downloads', nav_library:'My Library', nav_profile:'Profile', nav_achievements:'Achievements', nav_community:'Community', nav_premium:'Premium', nav_settings:'Settings', nav_admin:'Admin Dashboard', hero_eyebrow:'Version 1.0 — Global Reading Platform', hero_title:'Every book, every story, in one place — reads with you, understands with you.', hero_desc:'Browse comics, novels, manga, manhwa, and audiobooks, with AI tools that summarize, explain, and chat with you while you read.', btn_explore:'Start Exploring', btn_continue:'Continue Reading', sec_sections:'Sections', sec_continue:'Continue Reading', sec_trending:'Trending', sec_editors:"Editor's Picks", sec_new:'New Releases', sec_free:'Free Books', title_library:'My Library', tab_favorites:'Favorites', tab_later:'Read Later', tab_current:'Currently Reading', tab_completed:'Completed', tab_archive:'Archive', title_downloads:'Download Manager', title_achievements:'Achievements', title_community:'Community', title_premium:'Premium Subscription', title_settings:'Settings', title_admin:'Admin Dashboard'},
+  fr:{brand_tagline:'PLATEFORME DE LECTURE', nav_home:'Accueil', nav_search:'Recherche', nav_favorites:'Favoris', nav_downloads:'Téléchargements', nav_library:'Ma bibliothèque', nav_profile:'Profil', nav_achievements:'Succès', nav_community:'Communauté', nav_premium:'Premium', nav_settings:'Paramètres', nav_admin:"Tableau d'administration", hero_eyebrow:'Version 1.0 — Plateforme de lecture mondiale', hero_title:'Chaque livre, chaque histoire, au même endroit.', hero_desc:'Parcourez bandes dessinées, romans, mangas, manhwas et livres audio, avec des outils IA qui résument et expliquent.', btn_explore:'Explorer', btn_continue:'Continuer la lecture', sec_sections:'Sections', sec_continue:'Continuer la lecture', sec_trending:'Tendances', sec_editors:'Sélection de la rédaction', sec_new:'Nouveautés', sec_free:'Livres gratuits', title_library:'Ma bibliothèque', tab_favorites:'Favoris', tab_later:'À lire plus tard', tab_current:'En cours', tab_completed:'Terminés', tab_archive:'Archives', title_downloads:'Gestionnaire de téléchargements', title_achievements:'Succès', title_community:'Communauté', title_premium:'Abonnement Premium', title_settings:'Paramètres', title_admin:"Tableau de bord admin"},
+  es:{brand_tagline:'PLATAFORMA DE LECTURA', nav_home:'Inicio', nav_search:'Buscar', nav_favorites:'Favoritos', nav_downloads:'Descargas', nav_library:'Mi biblioteca', nav_profile:'Perfil', nav_achievements:'Logros', nav_community:'Comunidad', nav_premium:'Premium', nav_settings:'Ajustes', nav_admin:'Panel de administración', hero_eyebrow:'Versión 1.0 — Plataforma de lectura global', hero_title:'Cada libro, cada historia, en un solo lugar.', hero_desc:'Explora cómics, novelas, manga, manhwa y audiolibros, con herramientas de IA que resumen y explican.', btn_explore:'Empezar a explorar', btn_continue:'Seguir leyendo', sec_sections:'Secciones', sec_continue:'Seguir leyendo', sec_trending:'Tendencias', sec_editors:'Selección de editores', sec_new:'Nuevos lanzamientos', sec_free:'Libros gratis', title_library:'Mi biblioteca', tab_favorites:'Favoritos', tab_later:'Leer más tarde', tab_current:'Leyendo ahora', tab_completed:'Completados', tab_archive:'Archivo', title_downloads:'Gestor de descargas', title_achievements:'Logros', title_community:'Comunidad', title_premium:'Suscripción Premium', title_settings:'Ajustes', title_admin:'Panel de administración'},
+  de:{brand_tagline:'LESEPLATTFORM', nav_home:'Startseite', nav_search:'Suche', nav_favorites:'Favoriten', nav_downloads:'Downloads', nav_library:'Meine Bibliothek', nav_profile:'Profil', nav_achievements:'Erfolge', nav_community:'Community', nav_premium:'Premium', nav_settings:'Einstellungen', nav_admin:'Admin-Bereich', hero_eyebrow:'Version 1.0 — Globale Leseplattform', hero_title:'Jedes Buch, jede Geschichte, an einem Ort.', hero_desc:'Durchstöbere Comics, Romane, Manga, Manhwa und Hörbücher mit KI-Tools, die zusammenfassen und erklären.', btn_explore:'Jetzt entdecken', btn_continue:'Weiterlesen', sec_sections:'Kategorien', sec_continue:'Weiterlesen', sec_trending:'Im Trend', sec_editors:'Redaktionstipps', sec_new:'Neuerscheinungen', sec_free:'Kostenlose Bücher', title_library:'Meine Bibliothek', tab_favorites:'Favoriten', tab_later:'Später lesen', tab_current:'Aktuell lesen', tab_completed:'Abgeschlossen', tab_archive:'Archiv', title_downloads:'Download-Manager', title_achievements:'Erfolge', title_community:'Community', title_premium:'Premium-Abo', title_settings:'Einstellungen', title_admin:'Admin-Dashboard'},
+  it:{brand_tagline:'PIATTAFORMA DI LETTURA', nav_home:'Home', nav_search:'Cerca', nav_favorites:'Preferiti', nav_downloads:'Download', nav_library:'La mia libreria', nav_profile:'Profilo', nav_achievements:'Obiettivi', nav_community:'Community', nav_premium:'Premium', nav_settings:'Impostazioni', nav_admin:'Pannello admin', hero_eyebrow:'Versione 1.0 — Piattaforma di lettura globale', hero_title:'Ogni libro, ogni storia, in un unico posto.', hero_desc:"Sfoglia fumetti, romanzi, manga, manhwa e audiolibri, con strumenti IA che riassumono e spiegano.", btn_explore:'Inizia a esplorare', btn_continue:'Continua a leggere', sec_sections:'Sezioni', sec_continue:'Continua a leggere', sec_trending:'Di tendenza', sec_editors:'Scelti dalla redazione', sec_new:'Nuove uscite', sec_free:'Libri gratuiti', title_library:'La mia libreria', tab_favorites:'Preferiti', tab_later:'Da leggere', tab_current:'In lettura', tab_completed:'Completati', tab_archive:'Archivio', title_downloads:'Gestione download', title_achievements:'Obiettivi', title_community:'Community', title_premium:'Abbonamento Premium', title_settings:'Impostazioni', title_admin:'Pannello di amministrazione'},
+  pt:{brand_tagline:'PLATAFORMA DE LEITURA', nav_home:'Início', nav_search:'Pesquisar', nav_favorites:'Favoritos', nav_downloads:'Downloads', nav_library:'Minha biblioteca', nav_profile:'Perfil', nav_achievements:'Conquistas', nav_community:'Comunidade', nav_premium:'Premium', nav_settings:'Configurações', nav_admin:'Painel admin', hero_eyebrow:'Versão 1.0 — Plataforma de leitura global', hero_title:'Cada livro, cada história, em um só lugar.', hero_desc:'Explore quadrinhos, romances, mangás, manhwas e audiolivros, com ferramentas de IA que resumem e explicam.', btn_explore:'Começar a explorar', btn_continue:'Continuar lendo', sec_sections:'Seções', sec_continue:'Continuar lendo', sec_trending:'Em alta', sec_editors:'Escolhas dos editores', sec_new:'Lançamentos', sec_free:'Livros grátis', title_library:'Minha biblioteca', tab_favorites:'Favoritos', tab_later:'Ler depois', tab_current:'Lendo agora', tab_completed:'Concluídos', tab_archive:'Arquivo', title_downloads:'Gerenciador de downloads', title_achievements:'Conquistas', title_community:'Comunidade', title_premium:'Assinatura Premium', title_settings:'Configurações', title_admin:'Painel administrativo'},
+  tr:{brand_tagline:'OKUMA PLATFORMU', nav_home:'Ana Sayfa', nav_search:'Ara', nav_favorites:'Favoriler', nav_downloads:'İndirilenler', nav_library:'Kitaplığım', nav_profile:'Profil', nav_achievements:'Başarımlar', nav_community:'Topluluk', nav_premium:'Premium', nav_settings:'Ayarlar', nav_admin:'Yönetim Paneli', hero_eyebrow:'Sürüm 1.0 — Küresel Okuma Platformu', hero_title:'Her kitap, her hikâye, tek bir yerde.', hero_desc:'Çizgi roman, roman, manga, manhwa ve sesli kitaplara göz atın; özetleyen ve açıklayan yapay zeka araçlarıyla.', btn_explore:'Keşfetmeye Başla', btn_continue:'Okumaya Devam Et', sec_sections:'Bölümler', sec_continue:'Okumaya Devam Et', sec_trending:'Trend', sec_editors:'Editör Seçkisi', sec_new:'Yeni Çıkanlar', sec_free:'Ücretsiz Kitaplar', title_library:'Kitaplığım', tab_favorites:'Favoriler', tab_later:'Sonra Oku', tab_current:'Şu An Okunuyor', tab_completed:'Tamamlanan', tab_archive:'Arşiv', title_downloads:'İndirme Yöneticisi', title_achievements:'Başarımlar', title_community:'Topluluk', title_premium:'Premium Abonelik', title_settings:'Ayarlar', title_admin:'Yönetim Paneli'},
+  ru:{brand_tagline:'ПЛАТФОРМА ЧТЕНИЯ', nav_home:'Главная', nav_search:'Поиск', nav_favorites:'Избранное', nav_downloads:'Загрузки', nav_library:'Моя библиотека', nav_profile:'Профиль', nav_achievements:'Достижения', nav_community:'Сообщество', nav_premium:'Премиум', nav_settings:'Настройки', nav_admin:'Панель администратора', hero_eyebrow:'Версия 1.0 — Глобальная платформа чтения', hero_title:'Каждая книга, каждая история — в одном месте.', hero_desc:'Комиксы, романы, манга, манхва и аудиокниги с ИИ-инструментами, которые резюмируют и объясняют.', btn_explore:'Начать', btn_continue:'Продолжить чтение', sec_sections:'Разделы', sec_continue:'Продолжить чтение', sec_trending:'В тренде', sec_editors:'Выбор редакции', sec_new:'Новинки', sec_free:'Бесплатные книги', title_library:'Моя библиотека', tab_favorites:'Избранное', tab_later:'Прочитать позже', tab_current:'Читаю сейчас', tab_completed:'Завершено', tab_archive:'Архив', title_downloads:'Менеджер загрузок', title_achievements:'Достижения', title_community:'Сообщество', title_premium:'Премиум-подписка', title_settings:'Настройки', title_admin:'Панель администратора'},
+  ja:{brand_tagline:'リーディングプラットフォーム', nav_home:'ホーム', nav_search:'検索', nav_favorites:'お気に入り', nav_downloads:'ダウンロード', nav_library:'マイライブラリ', nav_profile:'プロフィール', nav_achievements:'実績', nav_community:'コミュニティ', nav_premium:'プレミアム', nav_settings:'設定', nav_admin:'管理ダッシュボード', hero_eyebrow:'バージョン1.0 — グローバル読書プラットフォーム', hero_title:'すべての本、すべての物語を、ひとつの場所に。', hero_desc:'コミック、小説、マンガ、ウェブトゥーン、オーディオブックを、要約・解説するAIツールと一緒に。', btn_explore:'探索を始める', btn_continue:'読書を続ける', sec_sections:'カテゴリー', sec_continue:'読書を続ける', sec_trending:'トレンド', sec_editors:'編集部のおすすめ', sec_new:'新着', sec_free:'無料の本', title_library:'マイライブラリ', tab_favorites:'お気に入り', tab_later:'後で読む', tab_current:'読書中', tab_completed:'読了', tab_archive:'アーカイブ', title_downloads:'ダウンロード管理', title_achievements:'実績', title_community:'コミュニティ', title_premium:'プレミアム会員', title_settings:'設定', title_admin:'管理ダッシュボード'},
+  ko:{brand_tagline:'독서 플랫폼', nav_home:'홈', nav_search:'검색', nav_favorites:'즐겨찾기', nav_downloads:'다운로드', nav_library:'내 서재', nav_profile:'프로필', nav_achievements:'업적', nav_community:'커뮤니티', nav_premium:'프리미엄', nav_settings:'설정', nav_admin:'관리자 대시보드', hero_eyebrow:'버전 1.0 — 글로벌 독서 플랫폼', hero_title:'모든 책, 모든 이야기를 한곳에서.', hero_desc:'만화, 소설, 만화(망가), 만화(웹툰), 오디오북을 요약하고 설명하는 AI 도구와 함께 둘러보세요.', btn_explore:'탐색 시작', btn_continue:'계속 읽기', sec_sections:'카테고리', sec_continue:'계속 읽기', sec_trending:'인기', sec_editors:'편집자 추천', sec_new:'신간', sec_free:'무료 도서', title_library:'내 서재', tab_favorites:'즐겨찾기', tab_later:'나중에 읽기', tab_current:'읽는 중', tab_completed:'완독', tab_archive:'보관함', title_downloads:'다운로드 관리자', title_achievements:'업적', title_community:'커뮤니티', title_premium:'프리미엄 구독', title_settings:'설정', title_admin:'관리자 대시보드'},
+  zh:{brand_tagline:'阅读平台', nav_home:'首页', nav_search:'搜索', nav_favorites:'收藏', nav_downloads:'下载', nav_library:'我的书库', nav_profile:'个人资料', nav_achievements:'成就', nav_community:'社区', nav_premium:'高级会员', nav_settings:'设置', nav_admin:'管理后台', hero_eyebrow:'1.0 版 — 全球阅读平台', hero_title:'每一本书，每一个故事，尽在一处。', hero_desc:'浏览漫画、小说、日漫、韩漫和有声书，配合可总结与讲解的 AI 工具。', btn_explore:'开始探索', btn_continue:'继续阅读', sec_sections:'分类', sec_continue:'继续阅读', sec_trending:'热门', sec_editors:'编辑精选', sec_new:'最新上架', sec_free:'免费图书', title_library:'我的书库', tab_favorites:'收藏', tab_later:'稍后阅读', tab_current:'正在阅读', tab_completed:'已完成', tab_archive:'归档', title_downloads:'下载管理', title_achievements:'成就', title_community:'社区', title_premium:'高级订阅', title_settings:'设置', title_admin:'管理后台'}
+};
+let currentLang = 'ar';
+function applyI18n(){
+  const dict = I18N[currentLang] || I18N.ar;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const key = el.getAttribute('data-i18n');
+    if(dict[key]) el.textContent = dict[key];
+  });
+  document.documentElement.dir = RTL_LANGS.includes(currentLang) ? 'rtl' : 'ltr';
+  document.documentElement.lang = currentLang;
+}
+function changeLang(v){
+  currentLang = v;
+  applyI18n();
+  const names = {ar:'العربية',en:'English',fr:'Français',es:'Español',de:'Deutsch',it:'Italiano',pt:'Português',tr:'Türkçe',ru:'Русский',ja:'日本語',ko:'한국어',zh:'中文'};
+  showToast(`${names[v]} ✓ — تنطبق واجهة التطبيق؛ عناوين الكتب تجريبية وتبقى كما هي`);
+}
+
+/* ============================================================
+   Checkout / Payment (front-end simulation)
+   -----------------------------------------------------------
+   NOTE: This is a UI/UX prototype only. No real card, Vodafone
+   Cash, or bank data is transmitted anywhere — there is no
+   backend here to receive it. Turning this into a real payment
+   flow requires a licensed payment gateway/PSP (e.g. a provider
+   supporting Visa/Mastercard, Vodafone Cash and bank transfer in
+   Egypt) wired up on a real server with PCI-compliant handling.
+   ============================================================ */
+const PLAN_PRICES = {'شهري':49, 'سنوي':399, 'العائلة':699};
+let payContext = null;   // {type:'book', bookId} | {type:'plan', plan}
+let payMethod = 'card';
+
+function openPayModal(ctx){
+  payContext = ctx;
+  payMethod = 'card';
+  renderPayModalBody();
+  document.getElementById('payOverlay').classList.add('show');
+}
+function closePayModal(){
+  document.getElementById('payOverlay').classList.remove('show');
+  payContext = null;
+}
+function selectPayMethod(m){ payMethod = m; renderPayModalBody(); }
+
+function payContextDetails(){
+  if(!payContext) return {title:'', amount:0, label:''};
+  if(payContext.type === 'book'){
+    const b = BOOKS.find(x=>x.id===payContext.bookId);
+    return {title:'إتمام شراء الكتاب', amount:b.price, label:b.title};
+  }
+  const isTrial = !state.trialUsed;
+  return {
+    title: isTrial ? 'ابدأ تجربة Plus المجانية' : 'الاشتراك في Plus',
+    amount: PLAN_PRICES[payContext.plan],
+    label: `خطة ${payContext.plan}${isTrial ? ' — أول 14 يومًا مجانًا' : ''}`,
+    isTrial
+  };
+}
+
+function renderPayModalBody(){
+  const d = payContextDetails();
+  const methods = [
+    {id:'card', ico:'💳', name:'فيزا / ماستركارد'},
+    {id:'vodafone', ico:'📱', name:'فودافون كاش'},
+    {id:'bank', ico:'🏦', name:'تحويل بنكي'},
+  ];
+  const methodsHTML = methods.map(m=>`<div class="pay-method-btn ${payMethod===m.id?'active':''}" onclick="selectPayMethod('${m.id}')">${m.ico}<br>${m.name}</div>`).join('');
+
+  let fieldsHTML = '';
+  if(payMethod === 'card'){
+    fieldsHTML = `
+      <div class="pay-field"><label>الاسم على البطاقة</label><input id="payName" type="text" placeholder="الاسم كما يظهر على البطاقة"></div>
+      <div class="pay-field"><label>رقم البطاقة</label><input id="payCardNum" type="text" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000"></div>
+      <div class="pay-row2">
+        <div class="pay-field"><label>تاريخ الانتهاء</label><input id="payExpiry" type="text" maxlength="5" placeholder="MM/YY"></div>
+        <div class="pay-field"><label>CVV</label><input id="payCvv" type="text" inputmode="numeric" maxlength="4" placeholder="•••"></div>
+      </div>`;
+  } else if(payMethod === 'vodafone'){
+    fieldsHTML = `
+      <div class="pay-field"><label>رقم محفظة فودافون كاش</label><input id="payVfNumber" type="tel" placeholder="01xxxxxxxxx"></div>
+      <div class="pay-note" style="text-align:right; margin-top:0;">ستصلك رسالة USSD/OTP لتأكيد الدفع من رقمك.</div>`;
+  } else if(payMethod === 'bank'){
+    fieldsHTML = `
+      <div class="bank-box">
+        <div>🏦 اسم البنك: <b>بنك PageTrunter التجريبي</b></div>
+        <div>🔢 رقم الحساب: <b>EG00 0000 0000 0000 0000 000</b></div>
+        <div>🧾 اسم المستفيد: <b>PageTrunter Platform</b></div>
+      </div>
+      <div class="pay-field"><label>رقم مرجعي لعملية التحويل</label><input id="payBankRef" type="text" placeholder="رقم العملية بعد التحويل"></div>`;
+  }
+
+  document.getElementById('payModalBody').innerHTML = `
+    <h3>${d.title}</h3>
+    <div class="sub">${d.label}</div>
+    <div class="pay-methods">${methodsHTML}</div>
+    <form id="payForm" onsubmit="submitPayment(event)">
+      ${fieldsHTML}
+      <div class="pay-summary"><span>الإجمالي المستحق الآن</span><b>${d.isTrial ? '0 ج.م (تجربة مجانية)' : d.amount + ' ج.م'}</b></div>
+      <button type="submit" class="btn btn-gold" style="width:100%; justify-content:center;">${d.isTrial ? '🎁 ابدأ التجربة المجانية' : '🔒 ادفع الآن'}</button>
+      <div class="pay-note">هذه شاشة دفع تجريبية ضمن تصميم الواجهة فقط — لا تُرسَل بيانات حقيقية. لتفعيل دفع فعلي عبر فيزا / فودافون كاش / تحويل بنكي، يلزم ربط بوّابة دفع معتمدة وحساب تاجر رسمي.</div>
+    </form>
+    <div class="pay-processing" id="payProcessing">
+      <div class="pay-spinner"></div>
+      <div>جارٍ تأكيد عملية الدفع…</div>
+    </div>
+  `;
+}
+
+function submitPayment(e){
+  e.preventDefault();
+  document.getElementById('payForm').style.display = 'none';
+  document.getElementById('payProcessing').classList.add('show');
+  setTimeout(completePayment, 1300);
+}
+
+function completePayment(){
+  if(!payContext){ closePayModal(); return; }
+  if(payContext.type === 'book'){
+    const b = BOOKS.find(x=>x.id===payContext.bookId);
+    state.purchased.add(payContext.bookId);
+    closePayModal();
+    showToast(`تم شراء "${b.title}" بنجاح ✅ — أصبح متاحًا في مكتبتك`);
+  } else if(payContext.type === 'plan'){
+    state.isPlus = true;
+    state.planName = payContext.plan;
+    state.trialUsed = true;
+    document.body.classList.add('is-plus');
+    const pill = document.getElementById('plusPillBtn');
+    if(pill) pill.textContent = '💎 Plus نشط';
+    closePayModal();
+    showToast(`🎉 تم تفعيل Plus (${payContext.plan}) — استمتع بـ 14 يومًا مجانًا بدون إعلانات`);
+    if(document.getElementById('view-premium').classList.contains('active')) renderPremium();
+  }
+  refreshCurrentView();
+}
+
+/* ---- Auth (sign in / sign up — front-end demo only) ---- */
+let authMode = 'login';
+function openAuthModal(mode){ authMode = mode; renderAuthModal(); document.getElementById('authOverlay').classList.add('show'); }
+function closeAuthModal(){ document.getElementById('authOverlay').classList.remove('show'); }
+function switchAuthMode(mode){ authMode = mode; renderAuthModal(); }
+function renderAuthModal(){
+  const isSignup = authMode === 'signup';
+  document.getElementById('authModalBody').innerHTML = `
+    <h3>${isSignup ? 'إنشاء حساب جديد' : 'تسجيل الدخول'}</h3>
+    <div class="sub">${isSignup ? 'ابدأ رحلتك في PageTrunter مجانًا' : 'أهلًا بعودتك 👋'}</div>
+    <div class="auth-tabs">
+      <div class="auth-tab ${!isSignup?'active':''}" onclick="switchAuthMode('login')">تسجيل الدخول</div>
+      <div class="auth-tab ${isSignup?'active':''}" onclick="switchAuthMode('signup')">حساب جديد</div>
+    </div>
+    <button class="social-auth-btn" onclick="submitAuth()">🟢 المتابعة عبر Google</button>
+    <button class="social-auth-btn" onclick="submitAuth()">📘 المتابعة عبر Facebook</button>
+    <div class="pay-note" style="margin:14px 0;">— أو عبر البريد الإلكتروني —</div>
+    <form onsubmit="event.preventDefault(); submitAuth();">
+      ${isSignup ? `<div class="pay-field"><label>الاسم</label><input type="text" placeholder="اسمك"></div>` : ''}
+      <div class="pay-field"><label>البريد الإلكتروني</label><input type="email" placeholder="you@example.com"></div>
+      <div class="pay-field"><label>كلمة المرور</label><input type="password" placeholder="••••••••"></div>
+      <button type="submit" class="btn btn-gold" style="width:100%; justify-content:center;">${isSignup ? 'إنشاء الحساب' : 'دخول'}</button>
+    </form>
+    <div class="pay-note">واجهة تجريبية ضمن التصميم — لا يتم إرسال بيانات حقيقية لأي خادم.</div>
+  `;
+}
+function submitAuth(){
+  closeAuthModal();
+  document.getElementById('topActionsLoggedOut').style.display = 'none';
+  document.getElementById('topActionsLoggedIn').style.display = 'flex';
+  showToast(authMode === 'signup' ? 'تم إنشاء الحساب بنجاح 🎉 أهلًا بك في PageTrunter' : 'تم تسجيل الدخول بنجاح ✅');
+}
+
+/* ---- AI Assistant chat ---- */
+function aiAssistantAsk(q){ document.getElementById('aiChatInput').value = q; sendAiMessage(); }
+function sendAiMessage(){
+  const input = document.getElementById('aiChatInput');
+  const q = input.value.trim();
+  if(!q) return;
+  const box = document.getElementById('aiChatBox');
+  box.insertAdjacentHTML('beforeend', `<div class="ai-msg user">${q}</div>`);
+  input.value = '';
+  box.scrollTop = box.scrollHeight;
+  setTimeout(()=>{
+    const pick = BOOKS[Math.floor(Math.random()*BOOKS.length)];
+    const reply = `بناءً على طلبك، أقترح عليك "${pick.title}" ضمن قسم ${pick.catName} — تقييمه ${pick.rating}⭐. (رد تجريبي لعرض شكل المساعد الذكي)`;
+    box.insertAdjacentHTML('beforeend', `<div class="ai-msg bot">${reply}</div>`);
+    box.scrollTop = box.scrollHeight;
+  }, 500);
+}
+
+/* ---- Premium / Plus ---- */
+function subscribe(plan){ openPayModal({type:'plan', plan}); }
+function renderPremium(){
+  const trialLine = document.getElementById('trialLine');
+  if(trialLine) trialLine.textContent = state.isPlus
+    ? `أنت مشترك حاليًا في خطة ${state.planName} 💎`
+    : 'أول 14 يومًا مجانًا بالكامل — ألغِ في أي وقت قبل انتهاء التجربة ولن يُخصم منك شيء.';
+}
+
+/* ---- Admin ---- */
+function renderAdmin(){
+  document.getElementById('adminBookCount').textContent = BOOKS.length.toLocaleString();
+  document.getElementById('adminTableBody').innerHTML = BOOKS.slice(-8).reverse().map(b=>`
+    <tr><td>${b.title}</td><td>${b.catName}</td><td>${b.author}</td>
+    <td><span class="status-pill ${b.free?'ok':'warn'}">${b.free?'منشور':'مراجعة'}</span></td>
+    <td><button class="btn btn-ghost" style="padding:5px 12px; font-size:11px;" onclick="showToast('تم فتح ${b.title.replace(/'/g,'')} للتعديل')">تعديل</button></td></tr>`).join('');
+}
+
+/* ---- Notifications ---- */
+document.getElementById('notifBtn').addEventListener('click', ()=> showToast('لا توجد إشعارات جديدة 🔔'));
+
+/* ---- Navigation ---- */
+function goTo(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item, .bottom-nav li').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll(`[data-nav="${name}"]`).forEach(n=>n.classList.add('active'));
+  if(name==='search') renderCategoryFilters(), runSearch();
+  if(name==='library') renderLibrary();
+  if(name==='downloads') renderDownloads();
+  if(name==='achievements') renderAchievements();
+  if(name==='community') renderPosts();
+  if(name==='admin') renderAdmin();
+  if(name==='home') renderHome();
+  if(name==='premium') renderPremium();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+document.querySelectorAll('[data-nav]').forEach(el=>{
+  el.addEventListener('click', ()=>{
+    const name = el.dataset.nav;
+    if(el.dataset.tab){ state.currentLibTab = el.dataset.tab; }
+    goTo(name);
+  });
+});
+
+/* ---- Toast ---- */
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> t.classList.remove('show'), 2600);
+}
+
+/* ---- Init ---- */
+renderHome();
+renderAchievements();
+</script>
+</body>
+</html>
